@@ -1,0 +1,26 @@
+{
+  "name": "drogal.cat.local-service",
+  "version": "1.0.0",
+  "main": "node/program.ts",
+  "license": "MIT",
+  "scripts": {
+    "build": "npx tsc",
+    "start": "node dist/program.js",
+    "prestart": "yarn build",
+    "pm2-start": "yarn -g pm2 start"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.14.1",
+    "@types/sqlite3": "^5.1.0",
+    "amqplib": "^0.10.7",
+    "axios": "^1.8.4",
+    "cors": "^2.8.6",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mime-types": "^3.0.1",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1",
+    "typescript": "^5.8.3"
+  }
+}

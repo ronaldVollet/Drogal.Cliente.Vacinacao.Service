@@ -1,0 +1,25 @@
+[
+  {
+    "codigousuario": 1549,
+    "nome": "RONALD ARI SILVA VOLLET",
+    "senha": "@FENIC92181Z2X!Z@X",
+    "nivelacesso": 1,
+    "situacao": "A",
+    "codigofuncionario": 0,
+    "dataultimoacesso": "2021-08-24T00:00:00",
+    "dataultimaalteracaosenha": "2026-03-10T00:00:00",
+    "codigocracha": 499909523,
+    "codigovendedorunico": 0,
+    "cpf": "493.742.788-12 ",
+    "codigocargo": 0,
+    "cargo": "",
+    "codigosetor": 104,
+    "descricaosetor": "TI - DESENVOLVIMENTO",
+    "email": "ronald.vollet@drogal.com.br",
+    "filiallotacao": 196,
+    "dataadmissao": "2021-01-05T00:00:00",
+    "codigoresponsavel": 0,
+    "dataultimaalteracao": "2026-03-10T10:34:07.030",
+    "token": "2b5a8c527445ce3e3c2ea4030529af82161f2a6202cd20fb36a812ad41db868f"
+  }
+]
