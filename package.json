@@ -1,5 +1,5 @@
 {
-  "name": "drogal.cat.local-service",
+  "name": "drogal.cliente.vacinacao.service",
   "version": "1.0.0",
   "main": "node/program.ts",
   "license": "MIT",
@@ -7,7 +7,10 @@
     "build": "npx tsc",
     "start": "node dist/program.js",
     "prestart": "yarn build",
-    "pm2-start": "yarn -g pm2 start"
+    "pm2:start": "yarn -g pm2 start",
+    "docker:deploy": "bash docker/deploy.sh",
+    "docker:server": "bash docker/server.sh",
+    "docker:save": "bash docker/save.sh"
   },
   "dependencies": {
     "@types/express": "^5.0.1",

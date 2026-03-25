@@ -1,100 +1,116 @@
 import { __REPOSITORY__ } from "./repository";
-import { FarmaceuticoDTO, VacinacaoDTO } from "./types";
+import { FarmaceuticoDTO, VacinacaoDTO } from "./types/dto";
 import { generateToken } from "./utils";
 
 /**
- * Tipos auxiliares
+ * @description
+ * Payload de login contendo CPF e senha do usuário.
  */
 interface LoginPayload {
+  /** @description CPF do usuário */
   cpf: string;
+
+  /** @description Senha do usuário */
   senha: string;
 }
 
-
 /**
- * Services em objeto literal
+ * @description
+ * Objeto de serviços (Services) da aplicação.
+ * 
+ * Contém os módulos:
+ * - caterpillar: operações relacionadas à vacinação e farmacêuticos
+ * - authentication: autenticação de usuários
  */
 const __SERVICES__ = {
 
   caterpillar: {
 
     /**
-     * Retorna vacinações ativas
+     * @description
+     * Retorna todas as vacinações ativas.
+     * 
+     * Regras de negócio:
+     * - Converte valores do banco para DTO
+     * - Define campos booleanos (Confirmacao, ProfissionalSaude, Gestante)
+     * - Campos Cancelado e DataHoraCancelamento são padronizados
+     * 
+     * @returns Array de VacinacaoDTO
+     * @throws Erro caso falhe a consulta ao repositório
      */
-
     async dadosvacina(): Promise<VacinacaoDTO[]> {
-      
       try {
-
         const data = await __REPOSITORY__.getVacinacoes();
 
-        const _:VacinacaoDTO[] = data.map(dbItem=>({
-          Id:dbItem.VC_Id,
-          Paciente:dbItem.VC_Paciente,
-          Cpf:dbItem.VC_Cpf,
-          DataNascimento:dbItem.VC_DataNascimento,
-          Tipo:dbItem.VC_Tipo,
-          Titular:dbItem.VC_Titular,
-          Matricula:dbItem.VC_Matricula,
-          Confirmacao:dbItem.VC_Confirmacao ? true : false,
-          DataHoraConfirmacao:dbItem.VC_DataHoraConfirmacao,
-          Farmaceutico:dbItem.VC_Farmaceutico,
-          CRF:dbItem.VC_CRF,
-          Vacina:dbItem.VC_Vacina,
-          DoseAplicada:dbItem.VC_DoseAplicada,
-          ProfissionalSaude:dbItem.VC_Confirmacao ? true : false,
-          Gestante:dbItem.VC_Confirmacao ? true : false,
-          NumeroLote:dbItem.VC_NumeroLote,
-          Fabricante:dbItem.VC_Fabricante,
-          Empresa:dbItem.VC_Empresa,
-          DrogalCNPJ:dbItem.VC_DrogalCNPJ,
-          UsuarioLogado:dbItem.VC_UsuarioLogado,
-          Cancelado:false,
-          DataHoraCancelamento:null
-        }))
-        
-        return _;
-        
-      } catch {
-        throw new Error("Erro ao buscar dados de vacinação");
-      }
-
-    },
-
-    /**
-     * Retorna farmacêuticos
-     */
-
-    async farmaceuticos(): Promise<FarmaceuticoDTO[]> {
-      
-      try {
-
-        const data = await __REPOSITORY__.getFarmaceuticos();
-
-        const _:FarmaceuticoDTO[] = data.map(dbItem=>({
-          Codigo:dbItem.FC_Codigo,
-          Nome:dbItem.FC_Nome,
-          CRF:dbItem.FC_CRF
+        const _: VacinacaoDTO[] = data.map(dbItem => ({
+          Id: dbItem.VC_Id,
+          Paciente: dbItem.VC_Paciente,
+          Cpf: dbItem.VC_Cpf,
+          DataNascimento: dbItem.VC_DataNascimento,
+          Tipo: dbItem.VC_Tipo,
+          Titular: dbItem.VC_Titular,
+          Matricula: dbItem.VC_Matricula,
+          Confirmacao: dbItem.VC_Confirmacao ? true : false,
+          DataHoraConfirmacao: dbItem.VC_DataHoraConfirmacao,
+          Farmaceutico: dbItem.VC_Farmaceutico,
+          CRF: dbItem.VC_CRF,
+          Vacina: dbItem.VC_Vacina,
+          DoseAplicada: dbItem.VC_DoseAplicada,
+          ProfissionalSaude: dbItem.VC_Confirmacao ? true : false,
+          Gestante: dbItem.VC_Confirmacao ? true : false,
+          NumeroLote: dbItem.VC_NumeroLote,
+          Fabricante: dbItem.VC_Fabricante,
+          Empresa: dbItem.VC_Empresa,
+          DrogalCNPJ: dbItem.VC_DrogalCNPJ,
+          UsuarioLogado: dbItem.VC_UsuarioLogado,
+          Cancelado: false,
+          DataHoraCancelamento: null
         }));
 
         return _;
-
       } catch {
-
-        throw new Error("Erro ao buscar farmacêuticos");
-
+        throw new Error("Erro ao buscar dados de vacinação");
       }
-
     },
 
     /**
-     * Método reservado (não implementado)
+     * @description
+     * Retorna todos os farmacêuticos cadastrados.
+     * 
+     * Converte os registros do banco para DTO.
+     * 
+     * @returns Array de FarmaceuticoDTO
+     * @throws Erro caso falhe a consulta ao repositório
      */
-    
-    async salvarDadosVacinacao(vacinacao: VacinacaoDTO): Promise<boolean> {
-
+    async farmaceuticos(): Promise<FarmaceuticoDTO[]> {
       try {
+        const data = await __REPOSITORY__.getFarmaceuticos();
 
+        const _: FarmaceuticoDTO[] = data.map(dbItem => ({
+          Codigo: dbItem.FC_Codigo,
+          Nome: dbItem.FC_Nome,
+          CRF: dbItem.FC_CRF
+        }));
+
+        return _;
+      } catch {
+        throw new Error("Erro ao buscar farmacêuticos");
+      }
+    },
+
+    /**
+     * @description
+     * Salva ou atualiza os dados de vacinação.
+     * 
+     * Regras:
+     * - Se o DTO possui Id > 0, atualiza o registro existente
+     * - Caso contrário, insere um novo registro
+     * 
+     * @param vacinacao DTO de vacinação a ser persistido
+     * @returns true se a operação for bem-sucedida, false caso contrário
+     */
+    async salvarDadosVacinacao(vacinacao: VacinacaoDTO): Promise<boolean> {
+      try {
         let retorno = false;
 
         if (vacinacao.Id && vacinacao.Id > 0) {
@@ -104,37 +120,39 @@ const __SERVICES__ = {
         }
 
         return retorno;
-
       } catch (error) {
         return false;
       }
-
     }
-
   },
 
   authentication: {
 
     /**
-     * Login simples (mock)
+     * @description
+     * Realiza login simples do usuário.
+     * 
+     * Fluxo:
+     * - Valida presença de CPF e senha
+     * - Consulta usuário no repositório
+     * - Gera token JWT utilizando utilitário `generateToken`
+     * 
+     * @param payload Objeto contendo CPF e senha
+     * @returns Token JWT em caso de sucesso ou string vazia se inválido
+     * @throws Erro caso ocorra falha na consulta ao repositório
      */
-    
     async login(payload: LoginPayload): Promise<string | null> {
-
       const { cpf, senha } = payload;
 
-      if (!cpf || !senha) return ""
+      if (!cpf || !senha) return "";
 
       try {
-
         const user = await __REPOSITORY__.getUsuarioByCPFLogin(cpf, senha);
         const token = generateToken(user);
-        return token
-
-      } catch(ex) {
+        return token;
+      } catch (ex) {
         throw new Error("Falha na etapa 02");
       }
-
     }
   }
 };

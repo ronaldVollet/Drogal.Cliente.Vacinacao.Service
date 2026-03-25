@@ -7,9 +7,6 @@ WORKDIR /app
 # Copia os arquivos de dependências
 COPY package*.json ./
 
-# Copia o banco para a raiz
-COPY database*.sqlite ./
-
 # Instala as dependências
 RUN yarn install
 
@@ -31,8 +28,8 @@ WORKDIR /app
 # Copia os arquivos da etapa de build
 COPY --from=build /app /app
 
-# Expõe a porta usada pela aplicação (ex: 3002)
-EXPOSE 3002
+# Expõe a porta usada pela aplicação (ex: 3001)
+EXPOSE 3001
 
 # Comando padrão: iniciar a aplicação com PM2
 CMD ["pm2-runtime", "ecosystem.config.js"]

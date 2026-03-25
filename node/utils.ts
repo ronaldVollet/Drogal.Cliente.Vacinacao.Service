@@ -1,30 +1,55 @@
 import jwt from "jsonwebtoken";
-import { Usuario } from "./repository";
+import { Usuario } from "./types/model";
 
-export const decodeJWT = (token:string) => {
-    const parts = token.split('.');
+/**
+ * @description
+ * Decodifica um token JWT sem validar a assinatura.
+ * 
+ * Regras:
+ * - Verifica se o token possui 3 partes (header, payload, signature)
+ * - Faz decodificação base64 do payload
+ * - Retorna o payload como objeto JSON
+ * 
+ * @param token Token JWT a ser decodificado
+ * @returns Objeto representando o payload do token
+ * @throws Erro caso o token não seja válido
+ */
+export const decodeJWT = (token: string) => {
+  const parts = token.split('.');
 
-    if (parts.length !== 3) {
-        throw new Error('Token JWT inválido');
-    }
+  if (parts.length !== 3) {
+    throw new Error('Token JWT inválido');
+  }
 
-    const payload = parts[1];
+  const payload = parts[1];
 
-    let base64Url = payload.replace(/-/g, '+').replace(/_/g, '/');
-    const padding = base64Url.length % 4;
-    if (padding) {
-        base64Url += '='.repeat(4 - padding);
-    }
+  let base64Url = payload.replace(/-/g, '+').replace(/_/g, '/');
+  const padding = base64Url.length % 4;
+  if (padding) {
+    base64Url += '='.repeat(4 - padding);
+  }
 
-    const decodedPayload = atob(base64Url);
-    return JSON.parse(decodedPayload);
-}
+  const decodedPayload = atob(base64Url);
+  return JSON.parse(decodedPayload);
+};
 
+/**
+ * @description
+ * Gera um token JWT para um usuário autenticado.
+ * 
+ * Regras:
+ * - Define payload com informações do usuário e metadados
+ * - Expiração: 1 ano a partir do momento da geração
+ * - Utiliza secret fixa (em produção, usar variável de ambiente)
+ * 
+ * @param usuario Objeto Usuario para o qual o token será gerado
+ * @returns Token JWT assinado ou string vazia se usuário inválido
+ */
 export const generateToken = (usuario: Usuario): string => {
   const now = Math.floor(Date.now() / 1000);
 
-  if(!usuario){
-    return ""
+  if (!usuario) {
+    return "";
   }
 
   const payload = {
@@ -40,7 +65,7 @@ export const generateToken = (usuario: Usuario): string => {
     DescricaoSetor: usuario.descricaosetor || "",
     nbf: now,
     iat: now,
-    exp: now + (60 * 60 * 24 * 365), // 1 ano
+    exp: now + 60 * 60 * 24 * 365, // 1 ano
     iss: "https://apiacessoaws.drogal.com.br/",
     aud: "https://apiacessoaws.drogal.com.br/"
   };
@@ -48,6 +73,19 @@ export const generateToken = (usuario: Usuario): string => {
   return jwt.sign(payload, "f47ac10b-58cc-4372-a567-0e02b2c3d479");
 };
 
+/**
+ * @description
+ * Converte um texto em "slug" válido para URLs.
+ * 
+ * Regras:
+ * - Remove acentuação e caracteres especiais
+ * - Substitui espaços por hífens
+ * - Converte tudo para minúsculas
+ * - Remove extensão de arquivos
+ * 
+ * @param text Texto a ser transformado em slug
+ * @returns Slug válido
+ */
 function slugify(text: string) {
   // Remove a extensão do arquivo (tudo após o último ponto)
   const withoutExtension = text.replace(/\.[^/.]+$/, '');

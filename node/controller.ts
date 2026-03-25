@@ -2,9 +2,20 @@ import { Express, NextFunction, Request, Response } from "express";
 import __SERVICES__ from "./services";
 
 /**
- * Middleware de autenticação
+ * @description
+ * Middleware responsável por validar a presença do token de autenticação
+ * no header da requisição.
+ * 
+ * Regras:
+ * - Verifica se o header "Authorization" foi enviado
+ * - Extrai o token no formato "Bearer <token>"
+ * - Retorna 401 caso o token esteja ausente ou inválido
+ * - Permite seguir para o próximo middleware/controller caso válido
+ * 
+ * @param req Objeto da requisição HTTP
+ * @param res Objeto da resposta HTTP
+ * @param next Função para continuar o fluxo da aplicação
  */
-
 export const authMiddleware = (
   req: Request,
   res: Response,
@@ -29,10 +40,43 @@ export const authMiddleware = (
 };
 
 /**
- * Controller
+ * @description
+ * Controller principal da aplicação responsável por registrar as rotas
+ * relacionadas à autenticação e vacinação.
+ * 
+ * Rotas disponíveis:
+ * 
+ * - POST /acesso/login
+ *   Realiza autenticação do usuário e retorna um token JWT.
+ * 
+ * - GET /vacinacao/dadosvacina
+ *   Retorna a lista de dados de vacinação.
+ *   Requer autenticação.
+ * 
+ * - GET /vacinacao/farmaceuticos
+ *   Retorna a lista de farmacêuticos cadastrados.
+ *   Requer autenticação.
+ * 
+ * - POST /vacinacao/gravarvacinacao
+ *   Salva ou atualiza dados de vacinação.
+ *   Requer autenticação.
+ * 
+ * @param app Instância do Express para registro das rotas
  */
-export const __CONTROLLER__ = (app:Express) => {
+export const __CONTROLLER__ = (app: Express) => {
 
+  /**
+   * @description
+   * Endpoint responsável por autenticar o usuário.
+   * 
+   * Entrada:
+   * - Body contendo credenciais (usuário e senha)
+   * 
+   * Saída:
+   * - Token de autenticação em caso de sucesso
+   * - 401 caso credenciais inválidas
+   * - 500 em caso de erro interno
+   */
   app.post(`/acesso/login`, async (req: Request, res: Response): Promise<void> => {
 
     try {
@@ -54,6 +98,17 @@ export const __CONTROLLER__ = (app:Express) => {
 
   });
 
+  /**
+   * @description
+   * Endpoint responsável por retornar os dados de vacinação.
+   * 
+   * Requer:
+   * - Header Authorization com token válido
+   * 
+   * Saída:
+   * - Lista de registros de vacinação
+   * - 500 em caso de erro
+   */
   app.get(`/vacinacao/dadosvacina`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
 
     try {
@@ -67,6 +122,17 @@ export const __CONTROLLER__ = (app:Express) => {
 
   });
 
+  /**
+   * @description
+   * Endpoint responsável por listar farmacêuticos cadastrados.
+   * 
+   * Requer:
+   * - Header Authorization com token válido
+   * 
+   * Saída:
+   * - Lista de farmacêuticos
+   * - 500 em caso de erro
+   */
   app.get(`/vacinacao/farmaceuticos`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
 
     try {
@@ -80,6 +146,19 @@ export const __CONTROLLER__ = (app:Express) => {
 
   });
 
+  /**
+   * @description
+   * Endpoint responsável por salvar ou atualizar dados de vacinação.
+   * 
+   * Requer:
+   * - Header Authorization com token válido
+   * - Body contendo os dados de vacinação
+   * 
+   * Regras:
+   * - Retorna 200 em caso de sucesso
+   * - Retorna 500 caso não consiga salvar
+   * - Retorna 501 em caso de erro inesperado
+   */
   app.post(`/vacinacao/gravarvacinacao`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
 
     try {
