@@ -55,3 +55,10 @@ CREATE TABLE Usuario (
     dataultimaalteracao DATETIME,
     token TEXT
 );
+
+CREATE TABLE UsuarioVacinacao (
+    email TEXT,
+    nomeusuario TEXT,
+    senha TEXT,
+    ativo INTEGER
+);

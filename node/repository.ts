@@ -1,7 +1,7 @@
 import { Database, open } from "sqlite";
 import sqlite3 from "sqlite3";
 import { VacinacaoDTO } from "./types/dto";
-import { Farmaceutico, Usuario, Vacinacao } from "./types/model";
+import { Farmaceutico, RelatorioVacinacao, Usuario, UsuarioVacinacao, Vacinacao } from "./types/model";
 
 /**
  * @description
@@ -152,6 +152,37 @@ export const __REPOSITORY__ = {
 
   /**
    * @description
+   * Busca um usuário com base no CPF e senha.
+   * 
+   * Regras:
+   * - Remove espaços com TRIM
+   * - Senha é convertida para uppercase antes da comparação
+   * 
+   * @param cpf CPF do usuário
+   * @param senha Senha do usuário
+   */
+  async getUsuarioByEmailLogin(
+    email: string,
+    senha: string
+  ): Promise<UsuarioVacinacao | undefined> {
+    const db = await getConnection();
+
+    const query = `
+      SELECT 
+        uv.email AS email, 
+        uv.nomeusuario AS usuario 
+      FROM UsuarioVacinacao uv 
+      WHERE LOWER(uv.email) = LOWER(?) 
+        AND uv.senha = ? 
+        AND uv.ativo = 1 
+      LIMIT 1
+    `;
+
+    return db.get<UsuarioVacinacao>(query, [email, senha]);
+  },
+
+  /**
+   * @description
    * Atualiza um registro de vacinação existente.
    * 
    * Regras de negócio:
@@ -284,5 +315,53 @@ export const __REPOSITORY__ = {
       console.error("Erro ao inserir vacinação:", error.message);
       return false;
     }
+  },
+
+  /**
+   * @description
+   * Responsável por consultar o banco de dados SQLite e retornar o relatório
+   * de vacinação da tabela `VacinacaoCaterpillar`.
+   *
+   * A consulta aplica as seguintes regras:
+   * - Retorna apenas registros onde existe um farmacêutico associado (`VC_Farmaceutico IS NOT NULL`)
+   * - Considera apenas registros com situação ativa (`VC_Situacao = 'A'`)
+   * - Adiciona dois campos derivados:
+   *    - `Data`: extraída de `VC_DataHoraConfirmacao` (apenas a data)
+   *    - `Quantidade`: valor fixo igual a 1 (utilizado para agregações futuras)
+   *
+   * Em caso de erro durante a execução da query ou conexão com o banco,
+   * o erro é logado no console e um array vazio é retornado para manter
+   * a consistência do retorno.
+   *
+   * @returns {Promise<RelatorioVacinacao[]>}
+   * Promise contendo a lista de registros do relatório de vacinação.
+   * Retorna um array vazio em caso de falha.
+   */
+  async relatorioVacinacao (): Promise<RelatorioVacinacao[]> {
+
+    const db = await getConnection();
+
+    try {
+
+      const query = `
+        SELECT 
+          *,
+          date(VC_DataHoraConfirmacao) AS "Data",
+          1 AS "Quantidade"
+        FROM VacinacaoCaterpillar
+        WHERE
+          VC_Farmaceutico IS NOT NULL
+          AND VC_Situacao = 'A';
+      `;
+
+      const result = await db.all<RelatorioVacinacao[]>(query);
+      
+      return result;
+
+    } catch (error: any) {
+      console.error("Erro ao inserir vacinação:", error.message);
+      return [];
+    }
   }
+
 };

@@ -1,0 +1,26 @@
+[
+    {
+        "email": "alan.souza@drogal.com.br",
+        "nomeusuario": "ALAN SOUZA",
+        "senha": "123456",
+        "ativo": 1
+    },
+    {
+        "email": "marilia_n_souza@cat.com",
+        "nomeusuario": "MARÍLIA NASCIMENTO",
+        "senha": "dgdpBjvM",
+        "ativo": 1
+    },
+    {
+        "email": "heleno_viriato_r@cat.com",
+        "nomeusuario": "VIRIATO HELENO",
+        "senha": "TCvYHpXO",
+        "ativo": 1
+    },
+    {
+        "email": "zangiacomo_paula@cat.com",
+        "nomeusuario": "PAULA ROMAQUELI",
+        "senha": "yAWyb+pN",
+        "ativo": 1
+    }
+]

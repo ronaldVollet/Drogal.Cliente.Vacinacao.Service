@@ -83,7 +83,40 @@ export const __CONTROLLER__ = (app: Express) => {
 
       const token = await __SERVICES__.authentication.login(req.body);
 
-      if (!token){
+      if (!token) {
+        res.status(401).json("Usuário e/ou senha inválidos!");
+        return;
+      }
+
+      res.json(token);
+      return;
+
+    } catch (error: any) {
+      res.status(500).json("Falha ao completar solicitação");
+      return;
+    }
+
+  });
+
+  /**
+   * @description
+   * Endpoint responsável por autenticar o usuário.
+   * 
+   * Entrada:
+   * - Body contendo credenciais (usuário e senha)
+   * 
+   * Saída:
+   * - Token de autenticação em caso de sucesso
+   * - 401 caso credenciais inválidas
+   * - 500 em caso de erro interno
+   */
+  app.post(`/vacinacao/logincaterpillar`, async (req: Request, res: Response): Promise<void> => {
+
+    try {
+
+      const token = await __SERVICES__.authentication.loginCaterpillar(req.body);
+
+      if (!token) {
         res.status(401).json("Usuário e/ou senha inválidos!");
         return;
       }
@@ -165,12 +198,12 @@ export const __CONTROLLER__ = (app: Express) => {
 
       const status = await __SERVICES__.caterpillar.salvarDadosVacinacao(req.body);
 
-      if(!status){
+      if (!status) {
         res.status(500).send();
       }
 
       res.status(200).send();
-      
+
       return;
 
     } catch (error: any) {
@@ -178,6 +211,38 @@ export const __CONTROLLER__ = (app: Express) => {
       return;
     }
 
+  });
+
+  /**
+   * @description
+   * Endpoint responsável por disponibilizar o relatório de vacinação via HTTP.
+   *
+   * Método: POST
+   * Rota: `/vacinacao/relatoriovacinacao`
+   *
+   * Fluxo:
+   * - A requisição passa pelo `authMiddleware`, garantindo que apenas usuários autenticados acessem o recurso
+   * - Chama o serviço `caterpillar.relatorioVacinacao` para obter os dados do relatório
+   * - Retorna os dados em formato JSON com status 200 em caso de sucesso
+   *
+   * Tratamento de erro:
+   * - Em caso de falha, retorna status 501 com a mensagem de erro
+   *
+   * @param {Request} req - Objeto da requisição HTTP
+   * @param {Response} res - Objeto da resposta HTTP
+   *
+   * @returns {Promise<void>}
+   * Não retorna valor diretamente, apenas responde via `res`
+   */
+  app.post(`/vacinacao/relatoriovacinacao`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
+    try {
+      const report = await __SERVICES__.caterpillar.relatorioVacinacao();
+      res.json(report);
+      return;
+    } catch (error: any) {
+      res.status(501).json({ error: error.message });
+      return;
+    }
   });
 
 };

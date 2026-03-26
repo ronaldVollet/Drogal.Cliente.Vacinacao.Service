@@ -1,5 +1,6 @@
 import { __REPOSITORY__ } from "./repository";
 import { FarmaceuticoDTO, VacinacaoDTO } from "./types/dto";
+import { RelatorioVacinacao } from "./types/model";
 import { generateToken } from "./utils";
 
 /**
@@ -12,6 +13,18 @@ interface LoginPayload {
 
   /** @description Senha do usuário */
   senha: string;
+}
+
+/**
+ * @description
+ * Payload de login contendo email e senha do usuário.
+ */
+interface LoginCaterpillarPayload {
+  /** @description email do usuário */
+  email: string;
+
+  /** @description Senha do usuário */
+  password: string;
 }
 
 /**
@@ -123,7 +136,34 @@ const __SERVICES__ = {
       } catch (error) {
         return false;
       }
+    },
+
+    /**
+     * @description
+     * Responsável por obter o relatório de vacinação através do repositório.
+     *
+     * Executa a chamada para `relatorioVacinacao` e retorna a lista de registros
+     * contendo os dados consolidados de vacinação.
+     *
+     * Em caso de erro na requisição ou processamento, a função trata a exceção
+     * e retorna um array vazio, garantindo que a aplicação não quebre e mantendo
+     * um retorno consistente.
+     *
+     * @returns {Promise<RelatorioVacinacao[]>}
+     * Promise contendo uma lista de relatórios de vacinação.
+     * Retorna um array vazio em caso de falha.
+     */
+    async relatorioVacinacao(): Promise<RelatorioVacinacao[]> {
+
+      try {
+        const retorno = await __REPOSITORY__.relatorioVacinacao();
+        return retorno;
+      } catch (error) {
+        return [];
+      }
+
     }
+
   },
 
   authentication: {
@@ -151,10 +191,65 @@ const __SERVICES__ = {
         const token = generateToken(user);
         return token;
       } catch (ex) {
-        throw new Error("Falha na etapa 02");
+        throw new Error("Falha na etapa login");
+      }
+    },
+
+    /**
+     * @description
+     * Realiza login simples do usuário.
+     * 
+     * Fluxo:
+     * - Valida presença de email e senha
+     * - Consulta usuário no repositório
+     * - Gera token JWT utilizando utilitário `generateToken`
+     * 
+     * @param payload Objeto contendo email e senha
+     * @returns Token JWT em caso de sucesso ou string vazia se inválido
+     * @throws Erro caso ocorra falha na consulta ao repositório
+     */
+    async loginCaterpillar(payload: LoginCaterpillarPayload): Promise<string | null> {
+      const { email, password } = payload;
+      
+      if (!email || !password) return "";
+
+      try {
+
+        const user = await __REPOSITORY__.getUsuarioByEmailLogin(email, password);
+
+        const token = generateToken({
+          cargo:'',
+          codigocargo:0,
+          codigocracha:0,
+          codigofuncionario:0,
+          codigoresponsavel:0,
+          codigosetor:0,
+          codigousuario:0,
+          codigovendedorunico:0,
+          cpf:'',
+          dataadmissao:'',
+          datarescisao:'',
+          dataultimaalteracao:'',
+          dataultimaalteracaosenha:'',
+          dataultimoacesso:'',
+          descricaosetor:'',
+          email:user.email,
+          filiallotacao:0,
+          nivelacesso:0,
+          nome:user.usuario,
+          senha:'',
+          situacao:'',
+          token:''
+        });
+        
+        return token;
+
+      } catch (ex) {
+        throw new Error("Falha na etapa loginCaterpillar");
       }
     }
   }
+
 };
 
 export default __SERVICES__;

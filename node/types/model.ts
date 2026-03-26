@@ -58,3 +58,37 @@ export interface Usuario {
   dataultimaalteracao: string;
   token: string;
 }
+
+export interface UsuarioVacinacao {
+  email: string;
+  usuario: string;
+}
+
+export interface RelatorioVacinacao {
+  VC_Id: number;
+  VC_Paciente: string;
+  VC_Cpf: string;
+  VC_DataNascimento: string; // ISO date string
+  VC_Tipo: string;
+  VC_Titular: string;
+  VC_Matricula: string;
+  VC_Confirmacao: number;
+  VC_DataHoraConfirmacao: string; // ISO datetime
+  VC_Farmaceutico: string | null;
+  VC_CRF: string | null;
+  VC_Vacina: string;
+  VC_DoseAplicada: string;
+  VC_NumeroLote: string;
+  VC_Fabricante: string;
+  VC_Empresa: string;
+  VC_DrogalCNPJ: string;
+  VC_UsuarioLogado: string;
+  VC_Cancelado: number | null;
+  VC_DataHoraCancelamento: string | null;
+  VC_Situacao: string;
+  VC_DataSituacao: string | null;
+  VC_ProfissionalSaude: number;
+  VC_Gestante: number;
+  Data: string; // gerado via SQL (date)
+  Quantidade: number;
+}
