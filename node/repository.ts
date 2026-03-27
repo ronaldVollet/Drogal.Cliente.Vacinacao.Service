@@ -91,7 +91,9 @@ export const __REPOSITORY__ = {
         vc.VC_UsuarioLogado,
         vc.VC_Situacao,
         vc.VC_ProfissionalSaude,
-        vc.VC_Gestante
+        vc.VC_Gestante,
+        vc.VC_Cancelado,
+        vc.VC_DataHoraCancelamento
       FROM VacinacaoCaterpillar vc
       WHERE VC_Id > 0
         AND IFNULL(VC_Situacao, 'I') = 'A'
@@ -191,6 +193,8 @@ export const __REPOSITORY__ = {
    */
   async atualizarDadosVacinacao(vacinacao: VacinacaoDTO): Promise<boolean> {
     const db = await getConnection();
+
+    console.log(vacinacao)
 
     try {
 
@@ -351,7 +355,8 @@ export const __REPOSITORY__ = {
         FROM VacinacaoCaterpillar
         WHERE
           VC_Farmaceutico IS NOT NULL
-          AND VC_Situacao = 'A';
+          AND VC_Situacao = 'A'
+          AND IFNULL(VC_Cancelado, 0) = 0;
       `;
 
       const result = await db.all<RelatorioVacinacao[]>(query);

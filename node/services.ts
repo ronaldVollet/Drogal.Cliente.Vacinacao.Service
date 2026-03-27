@@ -78,8 +78,8 @@ const __SERVICES__ = {
           Empresa: dbItem.VC_Empresa,
           DrogalCNPJ: dbItem.VC_DrogalCNPJ,
           UsuarioLogado: dbItem.VC_UsuarioLogado,
-          Cancelado: false,
-          DataHoraCancelamento: null
+          Cancelado: dbItem.VC_Cancelado ? true : false,
+          DataHoraCancelamento: dbItem.VC_DataHoraCancelamento
         }));
 
         return _;
@@ -219,7 +219,7 @@ const __SERVICES__ = {
 
         if (!dbItems?.length) return true;
 
-        const data: VacinacaoDTO[] = dbItems.map(item => ({
+        const data = dbItems.map(item => ({
           Id: item.VC_Id,
           Paciente: item.VC_Paciente,
           Cpf: item.VC_Cpf,
@@ -240,8 +240,8 @@ const __SERVICES__ = {
           Empresa: item.VC_Empresa,
           DrogalCNPJ: item.VC_DrogalCNPJ,
           UsuarioLogado: item.VC_UsuarioLogado,
-          Cancelado: false,
-          DataHoraCancelamento: null
+          Cancelado: item.VC_Cancelado,
+          DataHoraCancelamento: item.VC_DataHoraCancelamento
         }));
  
         const response = await fetch(
