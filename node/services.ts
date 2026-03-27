@@ -155,10 +155,10 @@ const __SERVICES__ = {
      * Promise contendo uma lista de relatórios de vacinação.
      * Retorna um array vazio em caso de falha.
      */
-    async relatorioVacinacao(): Promise<RelatorioVacinacao[]> {
+    async relatorioVacinacao({ DataFinal, DataInicial }:{DataFinal:string, DataInicial:string}): Promise<RelatorioVacinacao[]> {
 
       try {
-        const retorno = await __REPOSITORY__.relatorioVacinacao();
+        const retorno = await __REPOSITORY__.relatorioVacinacao(DataFinal, DataInicial);
         return retorno;
       } catch (error) {
         return [];

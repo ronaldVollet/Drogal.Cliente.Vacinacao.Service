@@ -236,7 +236,7 @@ export const __CONTROLLER__ = (app: Express) => {
    */
   app.post(`/vacinacao/relatoriovacinacao`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
     try {
-      const report = await __SERVICES__.caterpillar.relatorioVacinacao();
+      const report = await __SERVICES__.caterpillar.relatorioVacinacao(req.body);
       res.json(report);
       return;
     } catch (error: any) {

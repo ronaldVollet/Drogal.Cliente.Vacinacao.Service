@@ -341,32 +341,67 @@ export const __REPOSITORY__ = {
    * Promise contendo a lista de registros do relatório de vacinação.
    * Retorna um array vazio em caso de falha.
    */
-  async relatorioVacinacao(): Promise<RelatorioVacinacao[]> {
+  async relatorioVacinacao(DataFinal: string, DataInicial: string): Promise<RelatorioVacinacao[]> {
 
     const db = await getConnection();
 
     try {
 
-      const query = `
-        SELECT 
-          *,
-          date(VC_DataHoraConfirmacao) AS "Data",
-          1 AS "Quantidade"
+      let query = `
+        SELECT
+            VC_Paciente,
+            VC_Cpf,
+            VC_DataNascimento,
+            VC_Tipo,
+            VC_Titular,
+            VC_Matricula,
+            VC_Confirmacao,
+            VC_DataHoraConfirmacao,
+            VC_Farmaceutico,
+            VC_CRF,
+            VC_Vacina,
+            VC_DoseAplicada,
+            VC_NumeroLote,
+            VC_Fabricante,
+            VC_Empresa,
+            VC_DrogalCNPJ,
+            VC_UsuarioLogado,
+            VC_Cancelado,
+            VC_DataHoraCancelamento,
+            VC_Situacao,
+            VC_DataSituacao,
+            VC_ProfissionalSaude,
+            VC_Gestante,
+            date(VC_DataHoraConfirmacao) AS Data,
+            1 AS Quantidade
         FROM VacinacaoCaterpillar
-        WHERE
-          VC_Farmaceutico IS NOT NULL
+        WHERE VC_Farmaceutico IS NOT NULL
           AND VC_Situacao = 'A'
-          AND IFNULL(VC_Cancelado, 0) = 0;
+          AND IFNULL(VC_Cancelado, 0) = 0
       `;
+
+      // Data inicial
+      if (DataInicial) {
+        const di = new Date(DataInicial).toISOString().slice(0, 10);
+        query += ` AND VC_DataHoraConfirmacao >= '${di} 00:00:00'`;
+      }
+
+      // Data final (exclusiva +1 dia)
+      if (DataFinal) {
+        const df = new Date(DataFinal);
+        df.setDate(df.getDate() + 1);
+        const dfExclusiva = df.toISOString().slice(0, 10);
+        query += ` AND VC_DataHoraConfirmacao < '${dfExclusiva} 00:00:00'`;
+      }
 
       const result = await db.all<RelatorioVacinacao[]>(query);
 
       return result;
 
     } catch (error: any) {
-      console.error("Erro ao inserir vacinação:", error.message);
+      console.error("Erro ao consultar vacinação:", error.message);
       return [];
     }
+    
   }
-
 };
