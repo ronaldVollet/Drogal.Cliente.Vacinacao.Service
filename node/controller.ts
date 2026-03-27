@@ -245,4 +245,70 @@ export const __CONTROLLER__ = (app: Express) => {
     }
   });
 
+  /**
+   * @route POST /vacinacao/sincronizar
+   *
+   * @description
+   * Endpoint responsável por sincronizar os dados de vacinação armazenados localmente
+   * com o serviço externo (Caterpillar).
+   *
+   * Fluxo:
+   * 1. Valida autenticação via `authMiddleware`.
+   * 2. Obtém o token JWT a partir do header `Authorization`.
+   * 3. Executa o serviço de sincronização.
+   * 4. Retorna o status da operação com base no resultado.
+   *
+   * @middleware authMiddleware
+   * Middleware responsável por validar o token de autenticação da requisição.
+   *
+   * @headers
+   * Authorization: Bearer {token}
+   *
+   * @response 200
+   * Sincronização realizada com sucesso.
+   *
+   * @response 400
+   * Falha na sincronização (retorno negativo do serviço).
+   *
+   * @response 501
+   * Erro interno durante o processamento da requisição.
+   * Retorna um objeto contendo a mensagem de erro.
+   *
+   * @example Request
+   * POST /vacinacao/sincronizar
+   * Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+   *
+   * @example Response (Erro)
+   * {
+   *   "error": "Descrição do erro"
+   * }
+   *
+   * @remarks
+   * - O endpoint não retorna corpo em caso de sucesso ou falha (200/400).
+   * - A lógica de sincronização é delegada ao serviço `caterpillar.sincronizar`.
+   * - O status HTTP é definido com base no retorno booleano do serviço.
+   *
+   * @warning
+   * - Não há validação explícita da existência do header `Authorization`.
+   * - Retorna status 501 para erros, o que pode não ser o mais adequado (ideal: 500).
+   */
+  app.post(`/vacinacao/sincronizar`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
+
+    try {
+
+      const authorization = req.headers.authorization;
+      const status = await __SERVICES__.caterpillar.sincronizar(authorization);
+      res.status(status ? 200 : 400).send();
+      return;
+
+    }
+    catch (error: any) {
+
+      res.status(501).json({ error: error.message });
+      return;
+
+    }
+  });
+
+
 };

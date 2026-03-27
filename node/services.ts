@@ -52,7 +52,9 @@ const __SERVICES__ = {
      * @throws Erro caso falhe a consulta ao repositório
      */
     async dadosvacina(): Promise<VacinacaoDTO[]> {
+
       try {
+        
         const data = await __REPOSITORY__.getVacinacoes();
 
         const _: VacinacaoDTO[] = data.map(dbItem => ({
@@ -162,8 +164,116 @@ const __SERVICES__ = {
         return [];
       }
 
-    }
+    },
 
+    /**
+     * Realiza a sincronização das vacinações armazenadas localmente com a API externa.
+     *
+     * Fluxo:
+     * 1. Busca os registros de vacinações no repositório local.
+     * 2. Mapeia os dados do banco para o formato esperado pela API (VacinacaoDTO).
+     * 3. Envia os dados para o endpoint remoto via requisição HTTP POST.
+     * 4. Retorna o status de sucesso da operação com base na resposta da API.
+     *
+     * @async
+     * @function sincronizar
+     *
+     * @param {string} authorization
+     * Token JWT utilizado para autenticação na API.
+     * Deve ser enviado no header no formato: `Bearer {token}`.
+     *
+     * @returns {Promise<boolean>}
+     * Retorna `true` se a sincronização foi concluída com sucesso,
+     * ou `false` caso a API retorne falha.
+     *
+     * @throws {Error}
+     * Pode lançar erro caso a requisição falhe ou o parse da resposta não seja possível.
+     *
+     * @example
+     * const sucesso = await sincronizar(token);
+     * if (sucesso) {
+     *   console.log("Sincronização realizada com sucesso");
+     * } else {
+     *   console.log("Falha na sincronização");
+     * }
+     *
+     * @remarks
+     * - Os dados são enviados em lote (batch).
+     * - O campo `Confirmacao` é convertido para boolean.
+     * - Os campos `Cancelado` e `DataHoraCancelamento` são fixos no envio.
+     * - O endpoint utilizado é:
+     *   http://localhost:44363/caterpillar/ctp-v1/vacinacao-offline
+     * - Header customizado `xdrogalpkey` é obrigatório para autenticação da API.
+     *
+     * @warning
+     * - Atualmente não há tratamento de erros (try/catch).
+     * - Não há validação de resposta HTTP (status code).
+     * - Os campos `ProfissionalSaude` e `Gestante` estão utilizando
+     *   o valor de `VC_Confirmacao`, o que pode ser um erro de mapeamento.
+     */
+    sincronizar: async (authorization: string): Promise<boolean> => {
+
+      try {
+
+        const dbItems = await __REPOSITORY__.getVacinacoes();
+
+        if (!dbItems?.length) return true;
+
+        const data: VacinacaoDTO[] = dbItems.map(item => ({
+          Id: item.VC_Id,
+          Paciente: item.VC_Paciente,
+          Cpf: item.VC_Cpf,
+          DataNascimento: item.VC_DataNascimento,
+          Tipo: item.VC_Tipo,
+          Titular: item.VC_Titular,
+          Matricula: item.VC_Matricula,
+          Confirmacao: Boolean(item.VC_Confirmacao),
+          DataHoraConfirmacao: item.VC_DataHoraConfirmacao,
+          Farmaceutico: item.VC_Farmaceutico,
+          CRF: item.VC_CRF,
+          Vacina: item.VC_Vacina,
+          DoseAplicada: item.VC_DoseAplicada,
+          ProfissionalSaude: Boolean(item.VC_ProfissionalSaude),
+          Gestante: Boolean(item.VC_Gestante),
+          NumeroLote: item.VC_NumeroLote,
+          Fabricante: item.VC_Fabricante,
+          Empresa: item.VC_Empresa,
+          DrogalCNPJ: item.VC_DrogalCNPJ,
+          UsuarioLogado: item.VC_UsuarioLogado,
+          Cancelado: false,
+          DataHoraCancelamento: null
+        }));
+ 
+        const response = await fetch(
+          'http://localhost:44363/caterpillar/ctp-v1/vacinacao-offline',
+          {
+            method: "POST",
+            body: JSON.stringify(data),
+            headers: {
+              "Content-Type": "application/json",
+              "xdrogalpkey": "8c4741a4-304c-47c4-a4f3-619007a3218b",
+              "Authorization": 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2RpZ28iOiJEcm9nYWwtMCIsInVzdWFyaW8iOiJEcm9nYWwiLCJjYXJnbyI6IiIsInBlcmZpbCI6IjAiLCJEZWNyaWNhb1BlcmZpbCI6IiIsIlZlcnNhbyI6IiIsIkRhdGFVbHRpbWFBbHRlcmFjYW8iOiIiLCJEYXRhSG9yYVNlcnZlciI6IiIsIkNvZGlnb1NldG9yIjoiMCIsIkRlc2NyaWNhb1NldG9yIjoiIiwibmJmIjoxNzczNDIzNjIxLCJleHAiOjE4MDQ5NTk2MjEsImlhdCI6MTc3MzQyMzYyMSwiaXNzIjoiaHR0cHM6Ly9hcGlhY2Vzc29hd3MuZHJvZ2FsLmNvbS5ici8iLCJhdWQiOiJodHRwczovL2FwaWFjZXNzb2F3cy5kcm9nYWwuY29tLmJyLyJ9.MxeOWiYWK4fDaRAEs17qmfhPwVvTHo18Wq7XXuXBVf8'
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Erro HTTP: ${response.status}`);
+        }
+
+        const result: {
+          sucesso: boolean;
+          totalRecebidos: number;
+          mensagem: string;
+        } = await response.json();
+
+        return result.sucesso;
+
+      } catch (error: any) {
+        console.error("[ERRO SINCRONIZAÇÃO]", error.message);
+        return false;
+      }
+    }
   },
 
   authentication: {

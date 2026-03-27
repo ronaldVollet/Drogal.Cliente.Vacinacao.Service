@@ -102,3 +102,35 @@ function slugify(text: string) {
 }
 
 export default slugify;
+
+export interface DrogalToken {
+  codigo: string
+  usuario: string
+  cargo: string
+  perfil: string
+  DecricaoPerfil: string
+  Versao: string
+  DataUltimaAlteracao: string
+  DataHoraServer: string
+  CodigoSetor: string
+  DescricaoSetor: string
+  nbf: number
+  exp: number
+  iat: number
+  iss: string
+  aud: string
+}
+
+export const getIdentityFromRequest = (req: any): DrogalToken | null => {
+
+  const authorization = req.headers.authorization;
+
+  if (!authorization) {
+    return null;
+  }
+
+  const identity: DrogalToken = decodeJWT(authorization.split(' ')[1])
+
+  return identity
+
+}

@@ -308,7 +308,7 @@ export const __REPOSITORY__ = {
       ];
 
       const result = await db.run(query, params);
-      
+
       return result.lastID > 0;
 
     } catch (error: any) {
@@ -337,7 +337,7 @@ export const __REPOSITORY__ = {
    * Promise contendo a lista de registros do relatório de vacinação.
    * Retorna um array vazio em caso de falha.
    */
-  async relatorioVacinacao (): Promise<RelatorioVacinacao[]> {
+  async relatorioVacinacao(): Promise<RelatorioVacinacao[]> {
 
     const db = await getConnection();
 
@@ -355,7 +355,7 @@ export const __REPOSITORY__ = {
       `;
 
       const result = await db.all<RelatorioVacinacao[]>(query);
-      
+
       return result;
 
     } catch (error: any) {
