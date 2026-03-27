@@ -245,7 +245,7 @@ const __SERVICES__ = {
         }));
  
         const response = await fetch(
-          'http://localhost:44363/caterpillar/ctp-v1/vacinacao-offline',
+          'https://apigateway.drogal.com.br/vacinacao/vacinacao-offline',
           {
             method: "POST",
             body: JSON.stringify(data),
