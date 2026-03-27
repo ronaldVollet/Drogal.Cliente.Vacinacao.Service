@@ -1,187 +1,127 @@
 [
     {
         "FC_Codigo": 1,
-        "FC_Nome": "Barbara Correa Silva",
-        "FC_CRF": "97.553"
-    },
-    {
-        "FC_Codigo": 2,
-        "FC_Nome": "Marcia Maria Herling Valerio cardoso",
-        "FC_CRF": "29.994"
-    },
-    {
-        "FC_Codigo": 3,
-        "FC_Nome": "João Vitor Santos Silva",
-        "FC_CRF": "103.154"
-    },
-    {
-        "FC_Codigo": 4,
-        "FC_Nome": "Raquel Iris Maitan Rodrigues",
-        "FC_CRF": "100.992"
-    },
-    {
-        "FC_Codigo": 5,
-        "FC_Nome": "Monique Fernanda Vidotti Chukr",
-        "FC_CRF": "64.312"
-    },
-    {
-        "FC_Codigo": 6,
-        "FC_Nome": "Thaciany Paula Alves Marques ",
-        "FC_CRF": "114.908"
-    },
-    {
-        "FC_Codigo": 7,
-        "FC_Nome": "Gabriel Fernando Piantola ",
-        "FC_CRF": "116.780"
-    },
-    {
-        "FC_Codigo": 8,
-        "FC_Nome": "Mariana de Menezes Oliveira ",
-        "FC_CRF": "86.395"
-    },
-    {
-        "FC_Codigo": 9,
-        "FC_Nome": "Taís Fernanda Duarte Guimarães",
-        "FC_CRF": "65.900"
-    },
-    {
-        "FC_Codigo": 10,
-        "FC_Nome": "Joyce Mara Benedito",
-        "FC_CRF": "69.514"
-    },
-    {
-        "FC_Codigo": 11,
-        "FC_Nome": "Felipe Ferreira Silva Oliveria",
-        "FC_CRF": "85.247"
-    },
-    {
-        "FC_Codigo": 12,
-        "FC_Nome": "Edmilson da Costa Busatto ",
-        "FC_CRF": "24.531"
-    },
-    {
-        "FC_Codigo": 13,
-        "FC_Nome": "Rafaela Mantovani da Silva",
-        "FC_CRF": "112.600"
-    },
-    {
-        "FC_Codigo": 14,
-        "FC_Nome": "Flavia Zanquettim Teixeira ",
-        "FC_CRF": "27.231"
-    },
-    {
-        "FC_Codigo": 15,
-        "FC_Nome": "Karina Simião Sarto",
-        "FC_CRF": "35.013"
-    },
-    {
-        "FC_Codigo": 16,
-        "FC_Nome": "Alessandra  Carla da Silva Tamanaha",
+        "FC_Nome": "ALESSANDRA CARLA DA SILVA TAMANAHA",
         "FC_CRF": "53.284"
     },
     {
-        "FC_Codigo": 17,
-        "FC_Nome": "Mariana Novolette Lopes",
-        "FC_CRF": "97.877"
+        "FC_Codigo": 2,
+        "FC_Nome": "BARBARA CORREA SILVA",
+        "FC_CRF": "97.553"
     },
     {
-        "FC_Codigo": 18,
-        "FC_Nome": "Rita de Cassia Figueiredo dos Santos",
-        "FC_CRF": "93.249"
-    },
-    {
-        "FC_Codigo": 19,
-        "FC_Nome": "Estefano Yamada Parra",
-        "FC_CRF": "67.050"
-    },
-    {
-        "FC_Codigo": 20,
-        "FC_Nome": "Juliana Capello Rossi",
-        "FC_CRF": "60.855"
-    },
-    {
-        "FC_Codigo": 21,
-        "FC_Nome": "Juliana de Oliveira Rigo",
-        "FC_CRF": "48.339"
-    },
-    {
-        "FC_Codigo": 22,
-        "FC_Nome": "Rita de Cássia Bento Ferrari",
-        "FC_CRF": "51.752"
-    },
-    {
-        "FC_Codigo": 23,
-        "FC_Nome": "Joyce Lins Pereira",
-        "FC_CRF": "81.719"
-    },
-    {
-        "FC_Codigo": 24,
-        "FC_Nome": "Eliane Messias Rodrigues",
-        "FC_CRF": "43.895"
-    },
-    {
-        "FC_Codigo": 25,
-        "FC_Nome": "Talita Souza Reis",
-        "FC_CRF": "97.637"
-    },
-    {
-        "FC_Codigo": 26,
-        "FC_Nome": "Jorge Alexandre Neves",
-        "FC_CRF": "41206"
-    },
-    {
-        "FC_Codigo": 27,
-        "FC_Nome": "Natália da Silva Montini",
-        "FC_CRF": "109720"
-    },
-    {
-        "FC_Codigo": 28,
-        "FC_Nome": "Marta Cristina Esganzeli",
-        "FC_CRF": "92.824"
-    },
-    {
-        "FC_Codigo": 29,
-        "FC_Nome": "Ana Paula Lucano",
-        "FC_CRF": "48.125"
-    },
-    {
-        "FC_Codigo": 30,
-        "FC_Nome": "Michele Helena Barissa Figueiredo",
-        "FC_CRF": "70.286"
-    },
-    {
-        "FC_Codigo": 31,
-        "FC_Nome": "Cleide Ap. de Souza Neiva",
-        "FC_CRF": "116.107"
-    },
-    {
-        "FC_Codigo": 32,
-        "FC_Nome": "Anicleide Piva",
-        "FC_CRF": "27.036"
-    },
-    {
-        "FC_Codigo": 33,
-        "FC_Nome": "Vinícus Martins Motta",
-        "FC_CRF": "113.937"
-    },
-    {
-        "FC_Codigo": 34,
-        "FC_Nome": "Angélica Amanda de sousa Batista",
-        "FC_CRF": "78.938"
-    },
-    {
-        "FC_Codigo": 35,
-        "FC_Nome": "Evelyn Amanda de Oliveira Costa",
+        "FC_Codigo": 3,
+        "FC_Nome": "EVELYN AMANDA DE OLIVEIRA DA COSTA",
         "FC_CRF": "101.490"
     },
     {
-        "FC_Codigo": 36,
-        "FC_Nome": "Luciene Belissimo",
-        "FC_CRF": "79.726"
+        "FC_Codigo": 4,
+        "FC_Nome": "JOYCE LINS PEREIRA",
+        "FC_CRF": "81.719"
     },
     {
-        "FC_Codigo": 37,
-        "FC_Nome": "Dirlem Pires Cordeiro",
-        "FC_CRF": "124.317"
+        "FC_Codigo": 5,
+        "FC_Nome": "JULIANA CAPELLO ROSSI",
+        "FC_CRF": "60.855"
+    },
+    {
+        "FC_Codigo": 6,
+        "FC_Nome": "JULIANA DE OLIVEIRA RIGO",
+        "FC_CRF": "48.339"
+    },
+    {
+        "FC_Codigo": 7,
+        "FC_Nome": "KARINA SIMIAO SARTO",
+        "FC_CRF": "35.013"
+    },
+    {
+        "FC_Codigo": 8,
+        "FC_Nome": "NATALIA DA SILVA MONTINI",
+        "FC_CRF": "109.720"
+    },
+    {
+        "FC_Codigo": 9,
+        "FC_Nome": "RITA DE CASSIA BENTO FERRARI",
+        "FC_CRF": "51.752"
+    },
+    {
+        "FC_Codigo": 10,
+        "FC_Nome": "TALITA SOUZA REIS",
+        "FC_CRF": "97.637"
+    },
+    {
+        "FC_Codigo": 11,
+        "FC_Nome": "ANA PAULA LUCANNO",
+        "FC_CRF": "48.125"
+    },
+    {
+        "FC_Codigo": 12,
+        "FC_Nome": "ANICLEIDE PIVA",
+        "FC_CRF": "27.036"
+    },
+    {
+        "FC_Codigo": 13,
+        "FC_Nome": "ELIANE CRISTINA PADOVANI TESSECCINI",
+        "FC_CRF": "29.570"
+    },
+    {
+        "FC_Codigo": 14,
+        "FC_Nome": "FELIPE FERREIRA SILVA OLIVEIRA",
+        "FC_CRF": "85.247"
+    },
+    {
+        "FC_Codigo": 15,
+        "FC_Nome": "FLAVIA ZANQUETTIM TEIXEIRA",
+        "FC_CRF": "27.231"
+    },
+    {
+        "FC_Codigo": 16,
+        "FC_Nome": "GABRIEL FERNANDO PIANTOLA",
+        "FC_CRF": "116.780"
+    },
+    {
+        "FC_Codigo": 17,
+        "FC_Nome": "JOYCE MARA BENEDITO BORGES",
+        "FC_CRF": "69.514"
+    },
+    {
+        "FC_Codigo": 18,
+        "FC_Nome": "MARCIA MARIA HERLING VALERIO CARDOSO",
+        "FC_CRF": "29.994"
+    },
+    {
+        "FC_Codigo": 19,
+        "FC_Nome": "PAULO TADEU DE OLIVEIRA  JR",
+        "FC_CRF": "67.836"
+    },
+    {
+        "FC_Codigo": 20,
+        "FC_Nome": "MICHELE HELENA BARISSA FIGUEIREDO",
+        "FC_CRF": "70.286"
+    },
+    {
+        "FC_Codigo": 21,
+        "FC_Nome": "MONIQUE FERNANDA VIDOTTI CHUKR",
+        "FC_CRF": "64.312"
+    },
+    {
+        "FC_Codigo": 22,
+        "FC_Nome": "THAIS LETICIA DE OLIVEIRA TEZZA",
+        "FC_CRF": "118.556"
+    },
+    {
+        "FC_Codigo": 23,
+        "FC_Nome": "THACIANY PAULA MARQUES ALVES",
+        "FC_CRF": "114.908"
+    },
+    {
+        "FC_Codigo": 24,
+        "FC_Nome": "DANIEL CORAZZA NASCIMENTO",
+        "FC_CRF": "45.656"
+    },
+    {
+        "FC_Codigo": 25,
+        "FC_Nome": "RONALDO TOSCHI",
+        "FC_CRF": "113.908"
     }
 ]
