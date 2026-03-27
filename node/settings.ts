@@ -1,2 +1,2 @@
 export const host = '0.0.0.0';
-export const port = 3002;
+export const port = 3001;
