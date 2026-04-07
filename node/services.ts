@@ -273,7 +273,78 @@ const __SERVICES__ = {
         console.error("[ERRO SINCRONIZAÇÃO]", error.message);
         return false;
       }
-    }
+    },
+
+    /**
+   * Orquestra a carga offline baixando dados da API e persistindo no banco local.
+   * * @description
+   * 1. Consome o endpoint de 'carga-offline' via GET.
+   * 2. Valida a resposta do servidor (campo Sucesso).
+   * 3. Dispara a limpeza e inserção dos dados nos repositórios locais (SQLite).
+   * 4. Monitora falhas individuais em cada tabela (Vacinação e Farmacêuticos).
+   * * @async
+   * @method atualizarDadosBaseLocal
+   * @returns {Promise<Object>} Objeto 'statusGeral' contendo o sucesso/erro de cada etapa da sincronização.
+   * @throws {Error} Captura falhas de rede ou processamento e mapeia no campo 'listaAtualizada.erro'.
+   */
+    async atualizarDadosBaseLocal() {
+      let statusGeral = {
+        listaAtualizada: {sucesso: false, erro: null},
+        vacinacao: { sucesso: false, erro: null },
+        farmaceuticos: { sucesso: false, erro: null },
+        usuarioVacinacao: { sucesso: false, erro: null },
+        usuario: {  sucesso: false, erro: null}
+      };
+
+      try {
+        const response = await fetch(
+          'http://localhost:44363/caterpillar/ctp-v1/carga-offline', //LOCAL
+          // 'https://apigateway.drogal.com.br/vacinacao/carga-offline', //PRODUÇÃO
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "xdrogalpkey": "8c4741a4-304c-47c4-a4f3-619007a3218b",
+              "Authorization": 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjb2RpZ28iOiJEcm9nYWwtMCIsInVzdWFyaW8iOiJEcm9nYWwiLCJjYXJnbyI6IiIsInBlcmZpbCI6IjAiLCJEZWNyaWNhb1BlcmZpbCI6IiIsIlZlcnNhbyI6IiIsIkRhdGFVbHRpbWFBbHRlcmFjYW8iOiIiLCJEYXRhSG9yYVNlcnZlciI6IiIsIkNvZGlnb1NldG9yIjoiMCIsIkRlc2NyaWNhb1NldG9yIjoiIiwibmJmIjoxNzczNDIzNjIxLCJleHAiOjE4MDQ5NTk2MjEsImlhdCI6MTc3MzQyMzYyMSwiaXNzIjoiaHR0cHM6Ly9hcGlhY2Vzc29hd3MuZHJvZ2FsLmNvbS5ici8iLCJhdWQiOiJodHRwczovL2FwaWFjZXNzb2F3cy5kcm9nYWwuY29tLmJyLyJ9.MxeOWiYWK4fDaRAEs17qmfhPwVvTHo18Wq7XXuXBVf8'
+            }
+          }
+        );
+
+        if(!response) return statusGeral;;
+
+        const dadosParaAtualizar = await response.json();
+
+        if(dadosParaAtualizar.Sucesso) {
+          statusGeral.listaAtualizada.sucesso = true;
+          const data = dadosParaAtualizar?.Dados
+
+          //LISTA VACINAÇÃO
+          const retornoVacina = await __REPOSITORY__.atualizarListaVacinacaoBaseLocal(data.Vacinacoes);
+          statusGeral.vacinacao.sucesso = retornoVacina
+
+          //LISTA FARMACÊUTICO
+          const retornoFarmaceutico = await __REPOSITORY__.atualizarListaFarmaceuticoBaseLocal(data.Farmaceuticos);
+          statusGeral.farmaceuticos.sucesso = retornoFarmaceutico
+
+          //LISTA USUÁRIO VACINAÇÃO
+          const retornoUsuarioVacinacao = await __REPOSITORY__.atualizarListaUsuariosVacinacaoBaseLocal(data.UsuariosVacinacao);
+          statusGeral.usuarioVacinacao.sucesso = retornoUsuarioVacinacao
+
+          //LISTA USUÁRIO
+          const retornoUsuario = await __REPOSITORY__.atualizarListaUsuariosBaseLocal(data.Usuarios);
+          statusGeral.usuario.sucesso = retornoUsuario
+          
+          return statusGeral;
+        }
+        
+        return statusGeral; 
+      } catch (error: any) {
+        console.error("Erro no Service ao atualizar base local:", error);
+
+        statusGeral.listaAtualizada.erro = error.message;
+        return statusGeral;
+      }
+    },
   },
 
   authentication: {

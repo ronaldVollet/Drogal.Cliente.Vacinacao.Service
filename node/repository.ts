@@ -1,6 +1,6 @@
 import { Database, open } from "sqlite";
 import sqlite3 from "sqlite3";
-import { VacinacaoDTO } from "./types/dto";
+import { FarmaceuticoDTO, UsuarioDTO, UsuarioVacinacaoDTO, VacinacaoDTO } from "./types/dto";
 import { Farmaceutico, RelatorioVacinacao, Usuario, UsuarioVacinacao, Vacinacao } from "./types/model";
 
 /**
@@ -193,9 +193,7 @@ export const __REPOSITORY__ = {
    */
   async atualizarDadosVacinacao(vacinacao: VacinacaoDTO): Promise<boolean> {
     const db = await getConnection();
-
-    console.log(vacinacao)
-
+    
     try {
 
       if (vacinacao.Confirmacao) {
@@ -403,5 +401,295 @@ export const __REPOSITORY__ = {
       return [];
     }
     
+  },
+
+    /**
+   * Realiza a persistência em lote das vacinações no banco de dados local.
+   * * @description
+   * Este método utiliza uma transação SQL para garantir a integridade dos dados:
+   * 1. Inicia uma transação (BEGIN TRANSACTION).
+   * 2. Limpa integralmente a tabela 'VacinacaoCaterpillar' para evitar duplicidade.
+   * 3. Itera sobre a lista de DTOs, mapeando os campos e convertendo booleanos para inteiros (0/1).
+   * 4. Executa o COMMIT caso todas as inserções ocorram com sucesso.
+   * 5. Em caso de qualquer falha, executa o ROLLBACK para restaurar o estado anterior do banco.
+   * * @async
+   * @param {VacinacaoDTO[]} listaVacinacao - Array de objetos contendo os dados das vacinações vindos da API.
+   * @returns {Promise<boolean>} Retorna true se a tabela foi atualizada com sucesso, ou false em caso de erro.
+   */
+  async atualizarListaVacinacaoBaseLocal(listaVacinacao: VacinacaoDTO[]): Promise<boolean> {
+    const db = await getConnection();
+
+    try {
+      //Inicia a transação 
+      await db.run("BEGIN TRANSACTION");
+
+      //Limpa a tabela antes de inserir os dados
+      await db.run("DELETE FROM VacinacaoCaterpillar");
+
+      const query = `
+        INSERT INTO VacinacaoCaterpillar (
+          VC_Paciente,
+          VC_Cpf,
+          VC_DataNascimento,
+          VC_Tipo,
+          VC_Titular,
+          VC_Matricula,
+          VC_Confirmacao,
+          VC_DataHoraConfirmacao,
+          VC_Farmaceutico,
+          VC_CRF,
+          VC_Vacina,
+          VC_DoseAplicada,
+          VC_NumeroLote,
+          VC_Fabricante,
+          VC_Empresa,
+          VC_DrogalCNPJ,
+          VC_UsuarioLogado,
+          VC_ProfissionalSaude,
+          VC_Gestante
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
+
+      for (const vacinacao of listaVacinacao) {
+        const params = [
+          vacinacao.Paciente,
+          vacinacao.Cpf,
+          vacinacao.DataNascimento,
+          vacinacao.Tipo,
+          vacinacao.Titular ?? null,
+          vacinacao.Matricula ?? null,
+          vacinacao.Confirmacao ? 1 : 0,
+          vacinacao.DataHoraConfirmacao ?? null,
+          vacinacao.Farmaceutico ?? null,
+          vacinacao.CRF ?? null,
+          vacinacao.Vacina ?? null,
+          vacinacao.DoseAplicada ?? null,
+          vacinacao.NumeroLote ?? null,
+          vacinacao.Fabricante ?? null,
+          vacinacao.Empresa ?? null,
+          vacinacao.DrogalCNPJ ?? null,
+          vacinacao.UsuarioLogado ?? null,
+          vacinacao.ProfissionalSaude ? 1 : 0,
+          vacinacao.Gestante ? 1 : 0
+        ];
+
+        await db.run(query, params);
+      }
+
+      //confirma tudo no banco se gravou todos os dados que vieram do Online
+      await db.run("COMMIT");
+      return true;
+
+    } catch (error: any) {
+      //Se der erro em algum insert desfaz tudo 
+      await db.run("ROLLBACK");
+      console.error("Erro na atualização das vacinações:", error.message);
+      return false;
+    }
+  },
+
+  /**
+ * Atualiza a lista de farmacêuticos autorizados no banco de dados local.
+ * * @description
+ * Responsável por sincronizar a tabela 'FarmaceuticoCaterpillar' com os dados online:
+ * 1. Garante que a operação seja atômica através do uso de transações.
+ * 2. Remove todos os registros antigos (DELETE) antes de iniciar a nova carga.
+ * 3. Mapeia os códigos, nomes e registros profissionais (CRF) para as colunas correspondentes.
+ * 4. Finaliza a transação apenas se todos os registros forem inseridos corretamente.
+ * 5. Garante a segurança dos dados locais desfazendo alterações (ROLLBACK) se houver erro no processo.
+ * * @async
+ * @param {FarmaceuticoDTO[]} listaFarmaceutico - Array de objetos com os dados dos farmacêuticos.
+ * @returns {Promise<boolean>} Retorna true se a sincronização local foi concluída, ou false em caso de falha.
+ */
+  async atualizarListaFarmaceuticoBaseLocal(listaFarmaceutico: FarmaceuticoDTO[]): Promise<boolean> {
+    const db = await getConnection();
+
+    try {
+      //Inicia a transação 
+      await db.run("BEGIN TRANSACTION");
+
+      //Limpa a tabela antes de inserir os dados
+      await db.run("DELETE FROM FarmaceuticoCaterpillar");
+
+      const query = `
+        INSERT INTO FarmaceuticoCaterpillar (
+          FC_Codigo,
+          FC_Nome,
+          FC_CRF
+        )
+        VALUES (?, ?, ?)
+      `;
+
+      for (const farmaceutico of listaFarmaceutico) {
+        const params = [
+          farmaceutico.Codigo,
+          farmaceutico.Nome,
+          farmaceutico.CRF
+        ];
+
+        await db.run(query, params);
+      }
+
+      //confirma tudo no banco se gravou todos os dados que vieram do Online
+      await db.run("COMMIT");
+      return true;
+
+    } catch (error: any) {
+      //Se der erro em algum insert desfaz tudo 
+      await db.run("ROLLBACK");
+      console.error("Erro na atualização dos farmacêuticos:", error.message);
+      return false;
+    }
+  },
+
+    /**
+   * Sincroniza a listagem de usuários com permissão de acesso ao módulo de vacinação no banco local.
+   * * @description
+   * Realiza uma atualização em lote (bulk update) com foco em segurança e consistência:
+   * 1. Abre uma transação para garantir que a lista de usuários só seja alterada se todos os registros forem processados.
+   * 2. Executa o truncate (DELETE) da tabela 'UsuarioVacinacao' para garantir que usuários removidos no servidor também percam o acesso local.
+   * 3. Mapeia credenciais (email, usuário, senha) e o status de ativação para persistência offline.
+   * 4. Utiliza o mecanismo de ROLLBACK para evitar que falhas parciais deixem a tabela de usuários vazia ou inconsistente.
+   * * @async
+   * @param {UsuarioVacinacaoDTO[]} listaUsuariosVacinacao - Lista de objetos contendo credenciais e status dos usuários.
+   * @returns {Promise<boolean>} Retorna true se os usuários foram atualizados com sucesso; false em caso de falha na transação.
+   */
+  async atualizarListaUsuariosVacinacaoBaseLocal(listaUsuariosVacinacao: UsuarioVacinacaoDTO[]): Promise<boolean> {
+    const db = await getConnection();
+
+    try {
+      //Inicia a transação 
+      await db.run("BEGIN TRANSACTION");
+
+      //Limpa a tabela antes de inserir os dados
+      await db.run("DELETE FROM UsuarioVacinacao");
+
+      const query = `
+        INSERT INTO UsuarioVacinacao (
+          email,
+          nomeusuario,
+          senha,
+          ativo
+        )
+        VALUES (?, ?, ?, ?)
+      `;
+
+      for (const usuarioVacinacao of listaUsuariosVacinacao) {
+        const params = [
+          usuarioVacinacao.email,
+          usuarioVacinacao.nomeusuario,
+          usuarioVacinacao.senha,
+          usuarioVacinacao.ativo,
+        ];
+
+        await db.run(query, params);
+      }
+
+      //confirma tudo no banco se gravou todos os dados que vieram do Online
+      await db.run("COMMIT");
+      return true;
+
+    } catch (error: any) {
+      //Se der erro em algum insert desfaz tudo 
+      await db.run("ROLLBACK");
+      console.error("Erro na atualização dos UsuáriosVacinação:", error.message);
+      return false;
+    }
+  },
+  
+  /**
+   * Realiza a sincronização completa da base de usuários administrativa e operacional no banco local.
+   * * @description
+   * Este método é responsável por atualizar o perfil detalhado dos usuários, garantindo que
+   * informações de RH, hierarquia e credenciais estejam disponíveis offline:
+   * 1. Utiliza o padrão de Transação Atômica (BEGIN/COMMIT) para assegurar que a base não fique inconsistente.
+   * 2. Executa a limpeza da tabela 'Usuario' (Purge) para refletir exatamente o estado atual do servidor (Caterpillar).
+   * 3. Mapeia um conjunto extenso de dados (22 campos), incluindo tokens de autenticação, informações de cargo, 
+   * setor e datas de controle (admissão/último acesso).
+   * 4. Atua como mecanismo de segurança, permitindo a validação de permissões de acesso por nível e filial em modo offline.
+   * 5. Garante a integridade através do ROLLBACK automático em caso de falha em qualquer registro da lista.
+   * * @async
+   * @method atualizarListaUsuariosBaseLocal
+   * @param {UsuarioDTO[]} listaUsuarios - Array contendo os objetos de dados completos dos usuários.
+   * @returns {Promise<boolean>} Retorna true se a carga total foi persistida; false em caso de erro no processo.
+   */
+  async atualizarListaUsuariosBaseLocal(listaUsuarios: UsuarioDTO[]): Promise<boolean> {
+    const db = await getConnection();
+
+    try {
+      //Inicia a transação 
+      await db.run("BEGIN TRANSACTION");
+
+      //Limpa a tabela antes de inserir os dados
+      await db.run("DELETE FROM Usuario");
+
+      const query = `
+        INSERT INTO Usuario (
+          codigousuario,
+          nome,
+          senha,
+          nivelacesso,
+          situacao,
+          codigofuncionario,
+          dataultimoacesso,
+          dataultimaalteracaosenha,
+          codigocracha,
+          codigovendedorunico,
+          cpf,
+          codigocargo,
+          cargo,
+          codigosetor,
+          descricaosetor,
+          email,
+          filiallotacao,
+          dataadmissao,
+          datarescisao,
+          codigoresponsavel,
+          dataultimaalteracao,
+          token
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
+
+      for (const usuario of listaUsuarios) {
+        const params = [
+          usuario.codigousuario,
+          usuario.nome,
+          usuario.senha,
+          usuario.nivelacesso,
+          usuario.situacao,
+          usuario.codigofuncionario,
+          usuario.dataultimoacesso,
+          usuario.dataultimaalteracaosenha,
+          usuario.codigocracha,
+          usuario.codigovendedorunico,
+          usuario.cpf,
+          usuario.codigocargo,
+          usuario.cargo,
+          usuario.codigosetor,
+          usuario.descricaosetor,
+          usuario.email,
+          usuario.filiallotacao,
+          usuario.dataadmissao,
+          usuario.datarescisao,
+          usuario.codigoresponsavel,
+          usuario.dataultimaalteracao,
+          usuario.token,
+        ];
+
+        await db.run(query, params);
+      }
+
+      //confirma tudo no banco se gravou todos os dados que vieram do Online
+      await db.run("COMMIT");
+      return true;
+
+    } catch (error: any) {
+      //Se der erro em algum insert desfaz tudo 
+      await db.run("ROLLBACK");
+      console.error("Erro na atualização dos Usuários:", error.message);
+      return false;
+    }
   }
 };

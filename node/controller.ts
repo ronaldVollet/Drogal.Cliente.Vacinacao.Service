@@ -143,7 +143,7 @@ export const __CONTROLLER__ = (app: Express) => {
    * - 500 em caso de erro
    */
   app.get(`/vacinacao/dadosvacina`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
-
+    
     try {
       const result = await __SERVICES__.caterpillar.dadosvacina();
       res.json(result);
@@ -308,6 +308,38 @@ export const __CONTROLLER__ = (app: Express) => {
       return;
 
     }
+  });
+
+    /**
+   * @description Endpoint (GET) para disparar a sincronização da base de dados local.
+   * * Este controller atua como orquestrador da requisição:
+   * 1. Valida a autenticação através do 'authMiddleware'.
+   * 2. Invoca o serviço de sincronização Caterpillar.
+   * 3. Retorna o objeto 'statusGeral' (200 OK) caso o serviço responda, permitindo que o 
+   * front-end identifique sucessos parciais ou totais.
+   * 4. Trata falhas críticas (500) ou respostas inválidas (400).
+   * * @param {Request} req - Objeto da requisição Express.
+   * @param {Response} res - Objeto de resposta Express.
+   * @returns {Promise<void>}
+   */
+  app.get(`/vacinacao/atualizar-base-local`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
+    
+    try {
+
+      const result = await __SERVICES__.caterpillar.atualizarDadosBaseLocal();
+      
+      if (result) {
+        res.status(200).json(result);
+      } else {
+        res.status(400).json({ error: "Falha ao atualizar base local ou dados inválidos." });
+      }
+      
+      return;
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+      return;
+    }
+
   });
 
 
