@@ -479,7 +479,8 @@ export const __REPOSITORY__ = {
           vacinacao.DrogalCNPJ ?? null,
           vacinacao.UsuarioLogado ?? null,
           vacinacao.ProfissionalSaude ? 1 : 0,
-          vacinacao.Gestante ? 1 : 0
+          vacinacao.Gestante ? 1 : 0,
+          vacinacao.Cancelado ? 1 : 0
         ];
 
         await db.run(query, params);

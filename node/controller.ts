@@ -298,8 +298,13 @@ export const __CONTROLLER__ = (app: Express) => {
 
       const authorization = req.headers.authorization;
       const status = await __SERVICES__.caterpillar.sincronizar(authorization);
-   
-      res.status(status ? 200 : 400).send();
+ 
+      if (!status) {
+       res.status(500).json({ sucesso: false, mensagem: "Erro interno na sincronização." });
+       return;
+    }
+
+      res.status(200).json(status);
       return;
 
     }

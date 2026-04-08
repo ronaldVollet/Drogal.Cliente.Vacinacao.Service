@@ -211,13 +211,18 @@ const __SERVICES__ = {
      * - Os campos `ProfissionalSaude` e `Gestante` estão utilizando
      *   o valor de `VC_Confirmacao`, o que pode ser um erro de mapeamento.
      */
-    sincronizar: async (authorization: string): Promise<boolean> => {
-
+    sincronizar: async (authorization: string): Promise<any> => {
       try {
 
         const dbItems = await __REPOSITORY__.getVacinacoes();
 
-        if (!dbItems?.length) return true;
+        if (!dbItems?.length) return null;
+
+        // const itensParaSincronizar = dbItems?.filter(item => 
+        //   item.VC_DataHoraConfirmacao !== null && 
+        //   item.VC_DataHoraConfirmacao !== undefined &&
+        //   item.VC_DataHoraConfirmacao !== ''
+        // );
 
         const data = dbItems.map(item => ({
           Id: item.VC_Id,
@@ -240,11 +245,12 @@ const __SERVICES__ = {
           Empresa: item.VC_Empresa,
           DrogalCNPJ: item.VC_DrogalCNPJ,
           UsuarioLogado: item.VC_UsuarioLogado,
-          Cancelado: item.VC_Cancelado,
+          Cancelado: Boolean(item.VC_Cancelado),
           DataHoraCancelamento: item.VC_DataHoraCancelamento
-        }));
- 
+        }))
+  
         const response = await fetch(
+          // 'http://localhost:44363/caterpillar/ctp-v1/vacinacao-offline',
           'https://apigateway.drogal.com.br/vacinacao/vacinacao-offline',
           {
             method: "POST",
@@ -267,7 +273,7 @@ const __SERVICES__ = {
           mensagem: string;
         } = await response.json();
 
-        return result.sucesso;
+        return result;
 
       } catch (error: any) {
         console.error("[ERRO SINCRONIZAÇÃO]", error.message);
