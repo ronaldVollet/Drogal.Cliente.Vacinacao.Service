@@ -298,8 +298,8 @@ const __SERVICES__ = {
 
       try {
         const response = await fetch(
-          'http://localhost:44363/caterpillar/ctp-v1/carga-offline', //LOCAL
-          // 'https://apigateway.drogal.com.br/vacinacao/carga-offline', //PRODUÇÃO
+          // 'http://localhost:44363/caterpillar/ctp-v1/carga-offline', //LOCAL
+          'https://apigateway.drogal.com.br/vacinacao/carga-offline', //PRODUÇÃO
           {
             method: "GET",
             headers: {
@@ -309,7 +309,7 @@ const __SERVICES__ = {
             }
           }
         );
-
+        
         if(!response) return statusGeral;;
 
         const dadosParaAtualizar = await response.json();

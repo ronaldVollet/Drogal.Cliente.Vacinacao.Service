@@ -298,6 +298,7 @@ export const __CONTROLLER__ = (app: Express) => {
 
       const authorization = req.headers.authorization;
       const status = await __SERVICES__.caterpillar.sincronizar(authorization);
+   
       res.status(status ? 200 : 400).send();
       return;
 

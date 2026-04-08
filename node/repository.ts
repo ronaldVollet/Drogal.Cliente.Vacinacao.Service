@@ -2,6 +2,7 @@ import { Database, open } from "sqlite";
 import sqlite3 from "sqlite3";
 import { FarmaceuticoDTO, UsuarioDTO, UsuarioVacinacaoDTO, VacinacaoDTO } from "./types/dto";
 import { Farmaceutico, RelatorioVacinacao, Usuario, UsuarioVacinacao, Vacinacao } from "./types/model";
+import { getFormattedDateForBackup } from "./utils";
 
 /**
  * @description
@@ -423,6 +424,13 @@ export const __REPOSITORY__ = {
       //Inicia a transação 
       await db.run("BEGIN TRANSACTION");
 
+      const data = getFormattedDateForBackup()
+
+      const nomeTabelaBkp = `bkp_VacinacaoCaterpillar_${data}`;
+
+      //CRIA A TABELA DE BACKUP COM OS DADOS ATUAIS
+      await db.run(`CREATE TABLE IF NOT EXISTS ${nomeTabelaBkp} AS SELECT * FROM VacinacaoCaterpillar`);
+
       //Limpa a tabela antes de inserir os dados
       await db.run("DELETE FROM VacinacaoCaterpillar");
 
@@ -577,10 +585,10 @@ export const __REPOSITORY__ = {
 
       for (const usuarioVacinacao of listaUsuariosVacinacao) {
         const params = [
-          usuarioVacinacao.email,
-          usuarioVacinacao.nomeusuario,
-          usuarioVacinacao.senha,
-          usuarioVacinacao.ativo,
+          usuarioVacinacao.Email,
+          usuarioVacinacao.Usuario,
+          usuarioVacinacao.Senha,
+          usuarioVacinacao.Ativo,
         ];
 
         await db.run(query, params);
@@ -654,28 +662,28 @@ export const __REPOSITORY__ = {
 
       for (const usuario of listaUsuarios) {
         const params = [
-          usuario.codigousuario,
-          usuario.nome,
-          usuario.senha,
-          usuario.nivelacesso,
-          usuario.situacao,
-          usuario.codigofuncionario,
-          usuario.dataultimoacesso,
-          usuario.dataultimaalteracaosenha,
-          usuario.codigocracha,
-          usuario.codigovendedorunico,
-          usuario.cpf,
-          usuario.codigocargo,
-          usuario.cargo,
-          usuario.codigosetor,
-          usuario.descricaosetor,
-          usuario.email,
-          usuario.filiallotacao,
-          usuario.dataadmissao,
-          usuario.datarescisao,
-          usuario.codigoresponsavel,
-          usuario.dataultimaalteracao,
-          usuario.token,
+          usuario.CodigoUsuario,
+          usuario.Nome,
+          usuario.Senha,
+          usuario.NivelAcesso,
+          usuario.Situacao,
+          usuario.CodigoFuncionario,
+          usuario.DataUltimoAcesso,
+          usuario.DataUltimaAlteracaoSenha,
+          usuario.CodigoCracha,
+          usuario.CodigoVendedorUnico,
+          usuario.Cpf,
+          usuario.CodigoCargo,
+          usuario.Cargo,
+          usuario.CodigoSetor,
+          usuario.DescricaoSetor,
+          usuario.Email,
+          usuario.FilialLotacao,
+          usuario.DataAdmissao,
+          usuario.DataRescisao,
+          usuario.CodigoResponsavel,
+          usuario.DataUltimaAlteracao,
+          usuario.Token,
         ];
 
         await db.run(query, params);

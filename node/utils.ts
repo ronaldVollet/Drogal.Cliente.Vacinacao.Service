@@ -134,3 +134,14 @@ export const getIdentityFromRequest = (req: any): DrogalToken | null => {
   return identity
 
 }
+
+/**
+ * Gera uma string de data formatada para nomes de tabelas ou arquivos (Ex: 202604080850)
+ * Formato: YYYYMMDDHHmm
+ */
+export const getFormattedDateForBackup = (): string => {
+  return new Date().toISOString()
+    .replace(/[-:T]/g, '') // Remove hífens, dois-pontos e o 'T'
+    .split('.')[0]         // Remove os milissegundos
+    .substring(0, 12);     // Retorna YYYYMMDDHHmm
+};

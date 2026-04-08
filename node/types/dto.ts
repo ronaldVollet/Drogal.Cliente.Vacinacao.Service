@@ -3,36 +3,36 @@ export interface FarmaceuticoDTO {
   Nome: string
   CRF: string
 }
-
 export interface UsuarioVacinacaoDTO {
-  email: string
-  nomeusuario: string
-  senha: string
-  ativo: number
+  Email: string
+  Usuario: string
+  Senha: string
+  Ativo: boolean
 }
+
 export interface UsuarioDTO {
-  codigousuario: number;
-  nome: string;
-  senha: string;
-  nivelacesso: number;
-  situacao: string;
-  codigofuncionario: number;
-  dataultimoacesso: string;
-  dataultimaalteracaosenha: string;
-  codigocracha: number;
-  codigovendedorunico: number;
-  cpf: string;
-  codigocargo: number;
-  cargo: string;
-  codigosetor: number;
-  descricaosetor: string;
-  email: string;
-  filiallotacao: number;
-  dataadmissao: string;
-  datarescisao: string;
-  codigoresponsavel: number;
-  dataultimaalteracao: string;
-  token: string;
+  CodigoUsuario: number
+  Nome: string
+  Senha: string
+  NivelAcesso: string
+  Situacao: string
+  CodigoFuncionario: number
+  DataUltimoAcesso: string
+  DataUltimaAlteracaoSenha: string
+  CodigoCracha: string
+  CodigoVendedorUnico: string
+  Cpf: string
+  CodigoCargo: number
+  Cargo: string
+  CodigoSetor: number
+  DescricaoSetor: string
+  Email: string
+  FilialLotacao: string
+  DataAdmissao: string
+  DataRescisao: any
+  CodigoResponsavel: any
+  DataUltimaAlteracao: string
+  Token: string
 }
 
 export interface VacinacaoDTO {
