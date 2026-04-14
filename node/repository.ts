@@ -2,7 +2,7 @@ import { Database, open } from "sqlite";
 import sqlite3 from "sqlite3";
 import { FarmaceuticoDTO, UsuarioDTO, UsuarioVacinacaoDTO, VacinacaoDTO } from "./types/dto";
 import { Farmaceutico, RelatorioVacinacao, Usuario, UsuarioVacinacao, Vacinacao } from "./types/model";
-import { getFormattedDateForBackup } from "./utils";
+import { generateNowISOLocal, getFormattedDateForBackup } from "./utils";
 
 /**
  * @description
@@ -198,11 +198,11 @@ export const __REPOSITORY__ = {
     try {
 
       if (vacinacao.Confirmacao) {
-        vacinacao.DataHoraConfirmacao = new Date().toISOString();
+        vacinacao.DataHoraConfirmacao = generateNowISOLocal();
       }
 
       if (vacinacao.Cancelado) {
-        vacinacao.DataHoraCancelamento = new Date().toISOString();
+        vacinacao.DataHoraCancelamento = generateNowISOLocal();
         vacinacao.Confirmacao = false;
       }
 
@@ -260,7 +260,7 @@ export const __REPOSITORY__ = {
     try {
 
       if (vacinacao.Confirmacao) {
-        vacinacao.DataHoraConfirmacao = new Date().toISOString();
+        vacinacao.DataHoraConfirmacao = generateNowISOLocal();
       }
 
       const query = `
@@ -454,9 +454,10 @@ export const __REPOSITORY__ = {
           VC_DrogalCNPJ,
           VC_UsuarioLogado,
           VC_ProfissionalSaude,
-          VC_Gestante
+          VC_Gestante,
+          VC_Cancelado
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
 
       for (const vacinacao of listaVacinacao) {

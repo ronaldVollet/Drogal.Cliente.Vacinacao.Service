@@ -136,12 +136,30 @@ export const getIdentityFromRequest = (req: any): DrogalToken | null => {
 }
 
 /**
- * Gera uma string de data formatada para nomes de tabelas ou arquivos (Ex: 202604080850)
- * Formato: YYYYMMDDHHmm
+ * Gera uma string de data formatada para nomes de tabelas ou arquivos (Ex: 20260408085052)
+ * Formato: YYYYMMDDHHmmss
  */
 export const getFormattedDateForBackup = (): string => {
   return new Date().toISOString()
     .replace(/[-:T]/g, '') // Remove hífens, dois-pontos e o 'T'
     .split('.')[0]         // Remove os milissegundos
-    .substring(0, 12);     // Retorna YYYYMMDDHHmm
+    .substring(0, 14);     // Retorna YYYYMMDDHHmmss
+};
+
+/**
+ * Gera o timestamp atual no formato ISO Local (America/Sao_Paulo) sem o 'Z'.
+ * Resultado: "2026-04-08T15:58:10"
+ */
+export const generateNowISOLocal = (): string => {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+    .format(new Date())
+    .replace(' ', 'T');
 };
