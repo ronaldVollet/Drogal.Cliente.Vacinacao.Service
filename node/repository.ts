@@ -94,7 +94,8 @@ export const __REPOSITORY__ = {
         vc.VC_ProfissionalSaude,
         vc.VC_Gestante,
         vc.VC_Cancelado,
-        vc.VC_DataHoraCancelamento
+        vc.VC_DataHoraCancelamento,
+        vc.VC_DataHoraSincronizacao
       FROM VacinacaoCaterpillar vc
       WHERE VC_Id > 0
         AND IFNULL(VC_Situacao, 'I') = 'A'
@@ -102,6 +103,81 @@ export const __REPOSITORY__ = {
     `;
 
     return db.all<Vacinacao[]>(query);
+  },
+
+   /**
+   * @description
+   * Sincroniza e retorna as vacinações que precisam ser enviadas ou atualizadas no servidor.
+   * * Regras de Sincronização:
+   * 1. Marca com a data atual registros que nunca foram sincronizados (mas que já foram confirmados ou cancelados).
+   * 2. Marca registros que já foram sincronizados anteriormente, mas que sofreram alterações (nova confirmação ou cancelamento) após a última sincronização.
+   * 3. Retorna apenas os registros ativos ('A') que foram marcados nesta operação.
+   */
+  async updateAndGetVacinacoes(date: string): Promise<Vacinacao[]> {
+    const db = await getConnection();
+
+    try {
+      //Inicia a transação 
+      await db.run("BEGIN TRANSACTION");
+
+      const updateQuery = `
+        UPDATE 
+          VacinacaoCaterpillar
+        SET
+          VC_DataHoraSincronizacao = ?
+        WHERE 
+          (VC_DataHoraSincronizacao IS NULL AND (VC_DataHoraConfirmacao IS NOT NULL OR VC_DataHoraCancelamento IS NOT NULL)) 
+            OR
+              (VC_DataHoraSincronizacao IS NOT NULL 
+                AND (VC_DataHoraCancelamento > VC_DataHoraSincronizacao OR VC_DataHoraConfirmacao > VC_DataHoraSincronizacao)
+              )
+      `;
+
+      const teste = await db.run(updateQuery, [date]);
+      
+      const selectQuery = `
+        SELECT 
+          vc.VC_Id,
+          vc.VC_Paciente,
+          vc.VC_Cpf,
+          vc.VC_DataNascimento,
+          vc.VC_Tipo,
+          vc.VC_Titular,
+          vc.VC_Matricula,
+          vc.VC_Confirmacao,
+          vc.VC_DataHoraConfirmacao,
+          vc.VC_Farmaceutico,
+          vc.VC_CRF,
+          vc.VC_Vacina,
+          vc.VC_DoseAplicada,
+          vc.VC_NumeroLote,
+          vc.VC_Fabricante,
+          vc.VC_Empresa,
+          vc.VC_DrogalCNPJ,
+          vc.VC_UsuarioLogado,
+          vc.VC_Situacao,
+          vc.VC_ProfissionalSaude,
+          vc.VC_Gestante,
+          vc.VC_Cancelado,
+          vc.VC_DataHoraCancelamento,
+          vc.VC_DataHoraSincronizacao
+        FROM VacinacaoCaterpillar vc
+        WHERE VC_Id > 0
+          AND IFNULL(VC_Situacao, 'I') = 'A'
+          AND vc.VC_DataHoraSincronizacao = ? 
+        ORDER BY VC_Paciente ASC
+      `;
+
+      const result = db.all<Vacinacao[]>(selectQuery, [date]);
+
+      await db.run("COMMIT");
+      return result;
+
+    } catch(error: any) {
+      await db.run("ROLLBACK");
+      console.error("Erro ao atualizar a Data da Sincronização e buscar as vacinações:", error.message);
+      return []
+    }
   },
 
   /**
@@ -194,10 +270,10 @@ export const __REPOSITORY__ = {
    */
   async atualizarDadosVacinacao(vacinacao: VacinacaoDTO): Promise<boolean> {
     const db = await getConnection();
-    
+
     try {
 
-      if (vacinacao.Confirmacao) {
+      if (vacinacao.Confirmacao && !vacinacao.DataHoraConfirmacao) {
         vacinacao.DataHoraConfirmacao = generateNowISOLocal();
       }
 
@@ -218,7 +294,8 @@ export const __REPOSITORY__ = {
           VC_DataHoraCancelamento = ?,
           VC_DoseAplicada = ?,
           VC_ProfissionalSaude = ?,
-          VC_Gestante = ?
+          VC_Gestante = ?,
+          VC_DataHoraSincronizacao = ?
         WHERE VC_Id = ?
       `;
 
@@ -233,6 +310,7 @@ export const __REPOSITORY__ = {
         vacinacao.DoseAplicada ?? null,
         vacinacao.ProfissionalSaude ? 1 : 0,
         vacinacao.Gestante ? 1 : 0,
+        vacinacao.DataHoraSincronizacao,
         vacinacao.Id
       ];
 
@@ -424,13 +502,6 @@ export const __REPOSITORY__ = {
       //Inicia a transação 
       await db.run("BEGIN TRANSACTION");
 
-      const data = getFormattedDateForBackup()
-
-      const nomeTabelaBkp = `bkp_VacinacaoCaterpillar_${data}`;
-
-      //CRIA A TABELA DE BACKUP COM OS DADOS ATUAIS
-      await db.run(`CREATE TABLE IF NOT EXISTS ${nomeTabelaBkp} AS SELECT * FROM VacinacaoCaterpillar`);
-
       //Limpa a tabela antes de inserir os dados
       await db.run("DELETE FROM VacinacaoCaterpillar");
 
@@ -455,9 +526,10 @@ export const __REPOSITORY__ = {
           VC_UsuarioLogado,
           VC_ProfissionalSaude,
           VC_Gestante,
-          VC_Cancelado
+          VC_Cancelado,
+          VC_DataHoraSincronizacao
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
 
       for (const vacinacao of listaVacinacao) {
@@ -481,7 +553,8 @@ export const __REPOSITORY__ = {
           vacinacao.UsuarioLogado ?? null,
           vacinacao.ProfissionalSaude ? 1 : 0,
           vacinacao.Gestante ? 1 : 0,
-          vacinacao.Cancelado ? 1 : 0
+          vacinacao.Cancelado ? 1 : 0,
+          vacinacao.DataHoraSincronizacao ?? null,
         ];
 
         await db.run(query, params);
@@ -701,5 +774,23 @@ export const __REPOSITORY__ = {
       console.error("Erro na atualização dos Usuários:", error.message);
       return false;
     }
-  }
+  },
+
+  /**
+   * @description
+   * Retorna a última data de sincronização
+   */
+  async getDataUltimaSincronizacao(): Promise<string> {
+    const db = await getConnection();
+
+    const query = `
+      SELECT MAX(VC_DataHoraSincronizacao) AS data
+        FROM VacinacaoCaterpillar;
+    `;
+
+    const result = await db.get<{data: string}>(query);
+    
+    return result?.data || "";
+  },
+
 };

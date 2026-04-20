@@ -58,4 +58,5 @@ export interface VacinacaoDTO {
   UsuarioLogado: string
   Cancelado: boolean
   DataHoraCancelamento: any
+  DataHoraSincronizacao?: string
 }

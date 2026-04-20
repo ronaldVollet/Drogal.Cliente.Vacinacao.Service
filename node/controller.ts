@@ -348,5 +348,24 @@ export const __CONTROLLER__ = (app: Express) => {
 
   });
 
+  /**
+   * @description
+   * Endpoint responsável por retornar a data da última sincronização.
+   * 
+   * Saída:
+   * - 500 em caso de erro
+   */
+  app.get(`/vacinacao/data-ultima-sincronizacao`, authMiddleware, async (req: Request, res: Response): Promise<void> => {
+    
+    try {
+      const result = await __SERVICES__.caterpillar.dataUltimaSincronizacao();
+      res.json(result);
+      return;
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+      return;
+    }
+
+  });
 
 };

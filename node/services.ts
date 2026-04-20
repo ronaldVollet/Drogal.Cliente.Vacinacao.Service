@@ -1,7 +1,7 @@
 import { __REPOSITORY__ } from "./repository";
 import { FarmaceuticoDTO, VacinacaoDTO } from "./types/dto";
 import { RelatorioVacinacao } from "./types/model";
-import { generateToken } from "./utils";
+import { generateNowISOLocal, generateToken } from "./utils";
 
 /**
  * @description
@@ -79,7 +79,8 @@ const __SERVICES__ = {
           DrogalCNPJ: dbItem.VC_DrogalCNPJ,
           UsuarioLogado: dbItem.VC_UsuarioLogado,
           Cancelado: dbItem.VC_Cancelado ? true : false,
-          DataHoraCancelamento: dbItem.VC_DataHoraCancelamento
+          DataHoraCancelamento: dbItem.VC_DataHoraCancelamento,
+          DataHoraSincronizacao: dbItem.VC_DataHoraSincronizacao
         }));
 
         return _;
@@ -167,62 +168,38 @@ const __SERVICES__ = {
     },
 
     /**
-     * Realiza a sincronização das vacinações armazenadas localmente com a API externa.
+     * Realiza a sincronização em lote das vacinações locais com o servidor remoto.
      *
-     * Fluxo:
-     * 1. Busca os registros de vacinações no repositório local.
-     * 2. Mapeia os dados do banco para o formato esperado pela API (VacinacaoDTO).
-     * 3. Envia os dados para o endpoint remoto via requisição HTTP POST.
-     * 4. Retorna o status de sucesso da operação com base na resposta da API.
+     * Fluxo de execução:
+     * 1. Gera um timestamp local e marca/busca registros pendentes no banco SQLite.
+     * 2. Caso existam itens, mapeia-os para o formato DTO aceito pela API.
+     * 3. Envia o lote via POST para o endpoint de vacinação offline.
+     * 4. Valida a resposta HTTP e o corpo JSON de retorno.
      *
      * @async
      * @function sincronizar
+     * @param {string} authorization - Token JWT para autenticação (Bearer).
+     * * @returns {Promise<any | boolean>} 
+     * Retorna o objeto de resposta da API (sucesso, total, mensagem) em caso de êxito,
+     * um array vazio se não houver dados para sincronizar, 
+     * ou `false` em caso de erro crítico ou falha na requisição.
      *
-     * @param {string} authorization
-     * Token JWT utilizado para autenticação na API.
-     * Deve ser enviado no header no formato: `Bearer {token}`.
-     *
-     * @returns {Promise<boolean>}
-     * Retorna `true` se a sincronização foi concluída com sucesso,
-     * ou `false` caso a API retorne falha.
-     *
-     * @throws {Error}
-     * Pode lançar erro caso a requisição falhe ou o parse da resposta não seja possível.
-     *
-     * @example
-     * const sucesso = await sincronizar(token);
-     * if (sucesso) {
-     *   console.log("Sincronização realizada com sucesso");
-     * } else {
-     *   console.log("Falha na sincronização");
-     * }
+     * @throws {Error} Lança erro se o status HTTP for diferente de 2xx.
      *
      * @remarks
-     * - Os dados são enviados em lote (batch).
-     * - O campo `Confirmacao` é convertido para boolean.
-     * - Os campos `Cancelado` e `DataHoraCancelamento` são fixos no envio.
-     * - O endpoint utilizado é:
-     *   http://localhost:44363/caterpillar/ctp-v1/vacinacao-offline
-     * - Header customizado `xdrogalpkey` é obrigatório para autenticação da API.
-     *
-     * @warning
-     * - Atualmente não há tratamento de erros (try/catch).
-     * - Não há validação de resposta HTTP (status code).
-     * - Os campos `ProfissionalSaude` e `Gestante` estão utilizando
-     *   o valor de `VC_Confirmacao`, o que pode ser um erro de mapeamento.
+     * - Utiliza o repositório local para identificar registros novos ou alterados.
+     * - Implementa tratamento de erro básico com log no console e retorno booleano.
+     * - Os campos booleanos (Confirmacao, Cancelado, etc.) são convertidos explicitamente.
+     * - **Atenção:** Os headers `xdrogalpkey` e `Authorization` possuem valores fixos/hardcoded 
+     * que podem precisar de parametrização futura.
      */
     sincronizar: async (authorization: string): Promise<any> => {
       try {
 
-        const dbItems = await __REPOSITORY__.getVacinacoes();
+        const DATE = generateNowISOLocal()
+        const dbItems = await __REPOSITORY__.updateAndGetVacinacoes(DATE);
 
-        if (!dbItems?.length) return null;
-
-        // const itensParaSincronizar = dbItems?.filter(item => 
-        //   item.VC_DataHoraConfirmacao !== null && 
-        //   item.VC_DataHoraConfirmacao !== undefined &&
-        //   item.VC_DataHoraConfirmacao !== ''
-        // );
+        if (dbItems?.length === 0) return {sucesso: true, mensagem: 'Os dados do banco local já estão sincronizados'};
 
         const data = dbItems.map(item => ({
           Id: item.VC_Id,
@@ -246,7 +223,8 @@ const __SERVICES__ = {
           DrogalCNPJ: item.VC_DrogalCNPJ,
           UsuarioLogado: item.VC_UsuarioLogado,
           Cancelado: Boolean(item.VC_Cancelado),
-          DataHoraCancelamento: item.VC_DataHoraCancelamento
+          DataHoraCancelamento: item.VC_DataHoraCancelamento,
+          DataHoraSincronizacao: item.VC_DataHoraSincronizacao,
         }))
   
         const response = await fetch(
@@ -351,6 +329,23 @@ const __SERVICES__ = {
         return statusGeral;
       }
     },
+
+    /**
+     * @description
+     * Retorna a data da última sincronizacao
+     */
+    async dataUltimaSincronizacao(): Promise<any> {
+
+      try {
+        
+        const data = await __REPOSITORY__.getDataUltimaSincronizacao();
+
+        return data;
+      } catch {
+        throw new Error("Erro ao buscar última data de sincronização");
+      }
+    },
+
   },
 
   authentication: {

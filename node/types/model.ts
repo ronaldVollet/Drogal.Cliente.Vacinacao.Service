@@ -32,6 +32,7 @@ export interface Vacinacao {
   VC_DataSituacao: string | null;
   VC_ProfissionalSaude: number | null; // 0 | 1
   VC_Gestante: number | null; // 0 | 1
+  VC_DataHoraSincronizacao?: string | null;
 }
 
 export interface Usuario {

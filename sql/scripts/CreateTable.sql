@@ -23,6 +23,7 @@ CREATE TABLE VacinacaoCaterpillar (
     VC_DataSituacao TEXT,
     VC_ProfissionalSaude INTEGER, -- 0 = false, 1 = true
     VC_Gestante INTEGER -- 0 = false, 1 = true
+    VC_DataHoraSincronizacao TEXT,
 );
 
 CREATE TABLE FarmaceuticoCaterpillar (
