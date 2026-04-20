@@ -29,6 +29,12 @@ interface LoginCaterpillarPayload {
 
 /**
  * @description
+ * Váriavel verifica se já têm uma sincronização rodando em segundo plano
+ */
+let isSyncing = false;
+
+/**
+ * @description
  * Objeto de serviços (Services) da aplicação.
  * 
  * Contém os módulos:
@@ -194,7 +200,16 @@ const __SERVICES__ = {
      * que podem precisar de parametrização futura.
      */
     sincronizar: async (authorization: string): Promise<any> => {
+      //Verifica se já tem algo rodando
+      if (isSyncing) {
+        return { 
+          sucesso: false, 
+          mensagem: 'Uma sincronização já está em andamento. Por favor aguarde.' 
+        };
+      }
+
       try {
+        isSyncing = true;
 
         const DATE = generateNowISOLocal()
         const dbItems = await __REPOSITORY__.updateAndGetVacinacoes(DATE);
@@ -256,6 +271,8 @@ const __SERVICES__ = {
       } catch (error: any) {
         console.error("[ERRO SINCRONIZAÇÃO]", error.message);
         return false;
+      } finally {
+        isSyncing = false;
       }
     },
 
