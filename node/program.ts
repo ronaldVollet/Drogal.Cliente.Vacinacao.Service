@@ -3,6 +3,7 @@ import express from "express";
 
 import { __CONTROLLER__ } from "./controller";
 import { host, port } from "./settings";
+import { startScheduler, stopScheduler } from "./scheduler";
 
 /**
  * @description
@@ -23,8 +24,8 @@ const app = express();
  * - express.json(): Permite o parse de requisições com corpo em JSON
  * - express.urlencoded(): Permite o parse de dados enviados via formulário (x-www-form-urlencoded)
  */
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 /**
  * @description
@@ -63,6 +64,26 @@ __CONTROLLER__(app);
  * Comportamento:
  * - Inicia o servidor e exibe no console a URL de acesso
  */
-app.listen(port, host, () => {
+const server = app.listen(port, host, () => {
   console.log(`Server running at http://${host}:${port}`);
 });
+
+//Inicia o agendador de sincronização (uma vez por hora)
+startScheduler();
+
+/**
+ * TRATAMENTO DE ENCERRAMENTO (Graceful Shutdown)
+ * Escuta sinais do sistema operacional para fechar o app limpando os processos
+ */
+const shutdown = () => {
+  console.log("Encerrando servidor...");
+  stopScheduler(); // Para o timer do agendador
+  server.close(() => {
+    console.log("Servidor HTTP finalizado.");
+    process.exit(0);
+  });
+};
+
+//SIGINT (Ctrl+C no terminal) e SIGTERM (Sinal de parada do Docker/Servidor)
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

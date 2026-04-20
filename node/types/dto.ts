@@ -3,6 +3,37 @@ export interface FarmaceuticoDTO {
   Nome: string
   CRF: string
 }
+export interface UsuarioVacinacaoDTO {
+  Email: string
+  Usuario: string
+  Senha: string
+  Ativo: boolean
+}
+
+export interface UsuarioDTO {
+  CodigoUsuario: number
+  Nome: string
+  Senha: string
+  NivelAcesso: string
+  Situacao: string
+  CodigoFuncionario: number
+  DataUltimoAcesso: string
+  DataUltimaAlteracaoSenha: string
+  CodigoCracha: string
+  CodigoVendedorUnico: string
+  Cpf: string
+  CodigoCargo: number
+  Cargo: string
+  CodigoSetor: number
+  DescricaoSetor: string
+  Email: string
+  FilialLotacao: string
+  DataAdmissao: string
+  DataRescisao: any
+  CodigoResponsavel: any
+  DataUltimaAlteracao: string
+  Token: string
+}
 
 export interface VacinacaoDTO {
   Id: number
@@ -27,4 +58,5 @@ export interface VacinacaoDTO {
   UsuarioLogado: string
   Cancelado: boolean
   DataHoraCancelamento: any
+  DataHoraSincronizacao?: string
 }
